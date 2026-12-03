@@ -79,6 +79,9 @@ for key in sorted(day_keys - journal.UNITS.keys()):
     errors.append(f"journal.py: no unit in UNITS for {key!r}")
 for key in sorted(journal.UNITS.keys() - day_keys):
     errors.append(f"journal.py: UNITS has {key!r}, which the app never sends in `days`")
+totals = {mid for mid, _title, kind, _mm in app if kind == "total"}
+if journal.DAILY_TOTALS != totals:
+    errors.append(f"journal.py: DAILY_TOTALS differs from the app's daily totals: {sorted(journal.DAILY_TOTALS ^ totals)}")
 
 # 3. Generated package up to date
 package = ROOT / "homeassistant" / "packages" / "health_hook.yaml"
