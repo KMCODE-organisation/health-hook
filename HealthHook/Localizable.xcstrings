@@ -342,7 +342,7 @@
       }
     },
     "Health Hook" : {
-
+      "shouldTranslate" : false
     },
     "Heart & respiration" : {
       "localizations" : {
@@ -435,7 +435,7 @@
       }
     },
     "https://…/api/webhook/…" : {
-
+      "shouldTranslate" : false
     },
     "Import stopped after %@ days: %@" : {
       "localizations" : {
@@ -818,7 +818,7 @@
       }
     },
     "URL" : {
-
+      "shouldTranslate" : false
     },
     "Use it" : {
       "localizations" : {

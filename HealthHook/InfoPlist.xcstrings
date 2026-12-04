@@ -28,6 +28,12 @@
             "state" : "new",
             "value" : "HealthHook"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HealthHook"
+          }
         }
       }
     },
