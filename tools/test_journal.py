@@ -6,7 +6,7 @@ import io
 import json
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
@@ -22,16 +22,25 @@ def run(func, *args):
     return json.loads(out.getvalue())
 
 
-def b64(days):
-    return base64.b64encode(json.dumps({"days": days}).encode()).decode()
+def b64(days, latest=None):
+    payload = {"days": days}
+    if latest is not None:
+        payload["latest"] = latest
+    return base64.b64encode(json.dumps(payload).encode()).decode()
+
+
+NOW = datetime(2026, 3, 31, 12, 0, tzinfo=timezone.utc)
 
 
 class JournalTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.saved = journal.JOURNAL, journal.LATEST
         journal.JOURNAL = str(Path(self.tmp.name) / "journal.jsonl")
+        journal.LATEST = str(Path(self.tmp.name) / "latest.json")
 
     def tearDown(self):
+        journal.JOURNAL, journal.LATEST = self.saved
         self.tmp.cleanup()
 
     def lines(self):
@@ -40,7 +49,7 @@ class JournalTest(unittest.TestCase):
     def test_add_merges_by_date_latest_wins(self):
         run(journal.add, b64([{"date": "2026-01-02", "steps": 100, "sleep": 7.5}]))
         r = run(journal.add, b64([{"date": "2026-01-02", "steps": 900}, {"date": "2026-01-01", "hrv": 40}]))
-        self.assertEqual(r, {"merged_days": 2, "journal_days": 2})
+        self.assertEqual(r, {"merged_days": 2, "journal_days": 2, "latest_updated": 0})
         self.assertEqual(self.lines(), [
             {"date": "2026-01-01", "hrv": 40},
             {"date": "2026-01-02", "steps": 900, "sleep": 7.5},   # sorted by date, other keys kept
@@ -62,35 +71,46 @@ class JournalTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             journal.set_person("../x")
 
-    def test_summary_new_values_against_baseline(self):
-        today = date(2026, 3, 31)
-        days = [{"date": (today - timedelta(days=i)).isoformat(), "steps": 1000 * i, "hrv": 40 + i} for i in range(0, 10)]
-        run(journal.add, b64(days))
-        s = run(journal.summary, today.isoformat(), "2026-03-29")
-        self.assertEqual(s["new_since"], "2026-03-29")
-        steps = s["metrics"]["steps"]
-        self.assertEqual(steps["unit"], "steps")
-        self.assertEqual((steps["new_avg"], steps["new_days"]), (1500, 2))   # 29 and 30: today's total is partial
-        self.assertEqual((steps["baseline_avg30"], steps["baseline_days30"]), (6000, 7))   # 22..28: before the new days
-        self.assertEqual((s["metrics"]["hrv"]["new_avg"], s["metrics"]["hrv"]["new_days"]), (41, 3))   # today counts
+    def test_add_keeps_the_most_recent_sample(self):
+        r = run(journal.add, b64([], {"hrv": [40, "2026-03-31T06:00:00Z"], "spo2": ["x", "2026-03-31T06:00:00Z"]}))
+        self.assertEqual(r["latest_updated"], 1)
+        run(journal.add, b64([], {"hrv": [30, "2026-03-30T06:00:00Z"]}))   # older sample (history): ignored
+        latest = json.loads(Path(journal.LATEST).read_text())
+        self.assertEqual(latest, {"hrv": {"value": 40, "at": "2026-03-31T06:00:00+00:00"}})
 
-    def test_summary_leaves_out_metrics_without_new_values(self):
-        # an old resting heart rate must not look like the current trend
+    def summary(self):
+        return run(journal.summary, "2026-03-31", "-", NOW)
+
+    def test_summary_latest_measurement_of_the_last_24_hours(self):
+        days = [{"date": (date(2026, 3, 31) - timedelta(days=i)).isoformat(), "steps": 1000 * i, "hrv": 40 + i,
+                 "sleep": 7 + i / 10} for i in range(0, 10)]
+        run(journal.add, b64(days, {"hrv": [35, "2026-03-31T05:00:00Z"]}))
+        run(journal.add, b64([], {"hrv": [38, "2026-03-31T07:30:00Z"]}))   # several: the latest one
+        m = self.summary()["metrics"]
+        self.assertEqual((m["hrv"]["value"], m["hrv"]["measured"]), (38, "4 h ago"))
+        self.assertEqual((m["hrv"]["baseline_avg7"], m["hrv"]["baseline_days7"]), (44, 7))   # 30..24
+        # daily total: yesterday's complete day, compared with the days before it
+        self.assertEqual((m["steps"]["value"], m["steps"]["measured"]), (1000, "yesterday (complete day)"))
+        self.assertEqual(m["steps"]["baseline_avg7"], 5000)   # 29..23
+        # sleep: last night, even when the previous summary was written today (refreshed twice)
+        self.assertEqual((m["sleep"]["value"], m["sleep"]["measured"]), (7, "last night"))
+
+    def test_summary_leaves_out_measurements_older_than_24_hours(self):
+        # an old resting heart rate must not look like the current state
         run(journal.add, b64([{"date": "2026-03-20", "resting_heart_rate": 81},
-                              {"date": "2026-03-10", "resting_heart_rate": 69},
-                              {"date": "2026-03-30", "heart_rate_avg": 75}]))
-        s = run(journal.summary, "2026-03-31", "2026-03-30T08:00:00")
-        self.assertEqual(list(s["metrics"]), ["heart_rate_avg"])
-        self.assertNotIn("baseline_avg30", s["metrics"]["heart_rate_avg"])
+                              {"date": "2026-03-30", "heart_rate_avg": 75, "sleep": 6, "walking_speed": 4}],
+                             {"resting_heart_rate": [81, "2026-03-30T11:00:00Z"],
+                              "spo2": [97, "2026-03-30T13:00:00Z"]}))
+        m = self.summary()["metrics"]
+        self.assertEqual(list(m), ["spo2"])   # 23 h old; yesterday's sleep and averages are not part of it
+        self.assertEqual(m["spo2"]["measured"], "23 h ago")
 
-    def test_summary_window_and_fingerprint(self):
-        run(journal.add, b64([{"date": f"2026-03-{d:02d}", "sleep": 7} for d in range(1, 32)]))
-        s = run(journal.summary, "2026-03-31", "-")
-        self.assertEqual((s["new_since"], s["metrics"]["sleep"]["new_days"]), ("2026-03-25", 7))   # 7 days at most
-        self.assertEqual(run(journal.summary, "2026-03-31", "-")["fingerprint"], s["fingerprint"])
-        run(journal.add, b64([{"date": "2026-03-31", "sleep": 8}]))
-        self.assertNotEqual(run(journal.summary, "2026-03-31", "-")["fingerprint"], s["fingerprint"])
-
+    def test_summary_fingerprint(self):
+        run(journal.add, b64([{"date": "2026-03-31", "sleep": 7}]))
+        s = self.summary()
+        self.assertEqual(self.summary()["fingerprint"], s["fingerprint"])
+        run(journal.add, b64([], {"hrv": [40, "2026-03-31T10:00:00Z"]}))
+        self.assertNotEqual(self.summary()["fingerprint"], s["fingerprint"])
 
 if __name__ == "__main__":
     unittest.main()

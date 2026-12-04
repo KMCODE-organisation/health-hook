@@ -44,7 +44,9 @@ automation:
         then:
           - action: shell_command.health_hook_journal
             data:
-              b64: "{{ {'days': payload.days} | to_json | base64_encode }}"
+              # days + latest sample of each "latest value" metric with its time (`dates`): {metric: [value, time]}
+              b64: >-
+                {% set ns = namespace(x={}) %}{% for k, t in (payload.get('dates') or {}).items() if payload.get(k) is number %}{% set ns.x = dict(ns.x, **{k: [payload.get(k), t]}) %}{% endfor %}{{ {'days': payload.days, 'latest': ns.x} | to_json | base64_encode }}
             continue_on_error: true
       - if: "{{ source != 'history' }}"
         then:

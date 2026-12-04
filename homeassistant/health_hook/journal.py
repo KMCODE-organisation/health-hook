@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Health Hook journal: one JSON line per day (daily totals / averages sent by the app in `days`).
+"""Health Hook journal: one JSON line per day (daily totals / averages sent by the app in `days`), plus the latest
+sample of each "latest value" metric with its time (`latest`).
 
 Run by Home Assistant (shell_command, Core container, Python standard library only):
-  journal.py [--person <id>] add <payload JSON, base64>        merges payload["days"] into the journal, by date
-  journal.py [--person <id>] summary <today YYYY-MM-DD> [since YYYY-MM-DD | -]
-      prints a compact summary for the AI summary: only the metrics measured since the previous summary (7 days
-      at most; today's partial daily totals wait for the next day), the average of these new values, the 30/90-day
-      averages of the days before (baseline) and a fingerprint of the journal (unchanged = no new data).
+  journal.py [--person <id>] add <payload JSON, base64>        merges payload["days"] into the journal, by date,
+      and payload["latest"] ({metric: [value, ISO time]}) into the latest samples
+  journal.py [--person <id>] summary <today YYYY-MM-DD> [since]
+      prints a compact summary for the AI summary: for each metric, its latest measurement if it is from the last
+      24 hours (older: left out), compared with the 7/30/90-day averages of the days before, and a fingerprint of
+      the data (unchanged = no new data). `since` (previous summary) is accepted and ignored.
 
-The journal lives next to this script: /config/health_hook/journal.jsonl (included in Home Assistant backups);
-with --person <id> (packages made by generate_ha_package.py --person): journal_<id>.jsonl.
+The files live next to this script: /config/health_hook/journal.jsonl and latest.json (included in Home Assistant
+backups); with --person <id> (packages made by generate_ha_package.py --person): journal_<id>.jsonl, latest_<id>.json.
 """
 import base64
 import hashlib
@@ -17,17 +19,23 @@ import json
 import os
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
-JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "journal.jsonl")
+HERE = os.path.dirname(os.path.abspath(__file__))
+JOURNAL = os.path.join(HERE, "journal.jsonl")
+LATEST = os.path.join(HERE, "latest.json")
+
+# A measurement is part of the summary when it is at most this old
+MAX_AGE = timedelta(hours=24)
 
 
 def set_person(person):
-    """journal_<person>.jsonl next to this script (one more person on the same Home Assistant)."""
-    global JOURNAL
+    """journal_<person>.jsonl and latest_<person>.json next to this script (one more person on the same HA)."""
+    global JOURNAL, LATEST
     if not re.fullmatch(r"[a-z][a-z0-9_]*", person):
         sys.exit("--person: lowercase letters, digits and _ only")
-    JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"journal_{person}.jsonl")
+    JOURNAL = os.path.join(HERE, f"journal_{person}.jsonl")
+    LATEST = os.path.join(HERE, f"latest_{person}.json")
 
 # Daily totals (cumulative metrics): today's value is partial
 DAILY_TOTALS = {
@@ -75,8 +83,32 @@ def save(journal):
     os.replace(tmp, JOURNAL)
 
 
+def load_latest():
+    try:
+        with open(LATEST, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def save_latest(latest):
+    tmp = LATEST + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(latest, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    os.replace(tmp, LATEST)
+
+
 def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def parse_time(text):
+    """ISO 8601 time from the app (UTC, `Z`), as an aware datetime; None if unreadable."""
+    try:
+        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 def add(b64):
@@ -94,63 +126,91 @@ def add(b64):
         merged += 1
     if merged:
         save(journal)
-    print(json.dumps({"merged_days": merged, "journal_days": len(journal)}))
+
+    # Latest samples: kept per metric, only replaced by a more recent one
+    latest = load_latest()
+    updated = 0
+    for key, sample in (payload.get("latest") or {}).items():
+        if not isinstance(sample, list) or len(sample) != 2 or not is_number(sample[0]):
+            continue
+        at = parse_time(sample[1])
+        if at is None:
+            continue
+        old = parse_time((latest.get(key) or {}).get("at"))
+        if old is None or at >= old:
+            latest[key] = {"value": sample[0], "at": at.isoformat()}
+            updated += 1
+    if updated:
+        save_latest(latest)
+    print(json.dumps({"merged_days": merged, "journal_days": len(journal), "latest_updated": updated}))
 
 
 def rnd(v):
     return round(v) if abs(v) >= 100 else round(v, 1)
 
 
-def summary(today_txt, since_txt):
-    """Only the metrics measured since the previous summary: the average of their new values, compared with
-    the days before (baseline). A metric without a new measurement is left out, so an old value (e.g. a single
-    resting heart rate from days ago) is never presented as the current trend."""
+def summary(today_txt, since_txt="-", now=None):
+    """For each metric, its latest measurement from the last 24 hours, compared with the days before. A metric
+    without a measurement in the last 24 hours is left out, so an old value (e.g. a single resting heart rate from
+    days ago) is never presented as the current state, and a second refresh does not lose last night's sleep.
+
+    - metrics with a sample time (`latest`, sent by the app for "latest value" metrics): the latest sample,
+      if at most 24 hours old;
+    - otherwise, from the daily journal: daily totals (steps, energy…) → yesterday's complete day (today's total
+      is partial); sleep → the night ending today; daily averages (heart rate…) → today so far."""
     journal = load()
+    latest = load_latest()
     today = date.fromisoformat(today_txt)
+    now = now or datetime.now(timezone.utc)
 
-    # New days: since the previous summary (its day included: it was partial), 7 at most
-    start = today - timedelta(days=6)
-    if since_txt and since_txt != "-":
-        try:
-            start = max(start, date.fromisoformat(since_txt[:10]))
-        except ValueError:
-            pass
-    new_days = [(start + timedelta(days=i)).isoformat() for i in range((today - start).days + 1)]
+    def day_value(d, key):
+        v = journal.get(d.isoformat(), {}).get(key)
+        return v if is_number(v) else None
 
-    def baseline(key, n):
-        # n days before the new days
-        out = []
-        for i in range(1, n + 1):
-            v = journal.get((start - timedelta(days=i)).isoformat(), {}).get(key)
-            if is_number(v):
-                out.append(v)
-        return out
+    def baseline(key, ref, n):
+        # the n days before the measurement's day
+        out = [day_value(ref - timedelta(days=i), key) for i in range(1, n + 1)]
+        return [v for v in out if v is not None]
 
     order = list(UNITS)
-    keys = sorted({k for d in journal.values() for k in d if k != "date"},
-                  key=lambda k: order.index(k) if k in order else len(order))
+    keys = {k for d in journal.values() for k in d if k != "date"} | {k for k in latest if k in UNITS}
+    keys = sorted(keys, key=lambda k: order.index(k) if k in order else len(order))
     metrics = {}
     for key in keys:
-        # today's daily total is partial: counted the next time, once the day is complete
-        days = [d for d in new_days if not (key in DAILY_TOTALS and d == today_txt)]
-        new = [journal.get(d, {}).get(key) for d in days]
-        new = [v for v in new if is_number(v)]
-        if not new:
+        sample = latest.get(key) or {}
+        at = parse_time(sample.get("at")) if key in UNITS else None
+        if at is not None and is_number(sample.get("value")):
+            age = now - at
+            if age > MAX_AGE or age < -timedelta(hours=1):
+                continue
+            value, ref = sample["value"], today
+            hours = max(age.total_seconds() / 3600, 0)
+            measured = f"{hours:.0f} h ago" if hours >= 1 else "less than 1 h ago"
+        elif key in DAILY_TOTALS:
+            ref = today - timedelta(days=1)
+            value, measured = day_value(ref, key), "yesterday (complete day)"
+        elif key == "sleep":
+            ref = today
+            value, measured = day_value(ref, key), "last night"
+        else:
+            ref = today
+            value, measured = day_value(ref, key), "today so far (daily average)"
+        if value is None:
             continue
-        m = {"unit": UNITS.get(key, ""), "new_avg": rnd(sum(new) / len(new)), "new_days": len(new)}
-        for n in (30, 90):
-            v = baseline(key, n)
+        m = {"unit": UNITS.get(key, ""), "value": rnd(value), "measured": measured}
+        for n in (7, 30, 90):
+            v = baseline(key, ref, n)
             if v:
                 m[f"baseline_avg{n}"] = rnd(sum(v) / len(v))
                 m[f"baseline_days{n}"] = len(v)
         metrics[key] = m
 
     dates = sorted(journal)
-    fingerprint = hashlib.sha1("".join(json.dumps(journal[d], sort_keys=True) for d in dates).encode()).hexdigest()[:16]
+    data = "".join(json.dumps(journal[d], sort_keys=True) for d in dates) + json.dumps(latest, sort_keys=True)
+    fingerprint = hashlib.sha1(data.encode()).hexdigest()[:16]
     print(json.dumps({
         "fingerprint": fingerprint,
         "today": today.isoformat(),
-        "new_since": start.isoformat(),
         "metrics": metrics,
     }, ensure_ascii=False, separators=(",", ":")))
 
