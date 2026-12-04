@@ -117,6 +117,21 @@ The first time, trust your certificate in Settings → General → VPN & Device 
 3. Choose the data to send in **Data to send**.
 4. Optional: tap **Send 1 year of history** to fill the journal.
 
+### Several people (one iPhone each)
+
+The packages above are for one person. For another iPhone on the same Home Assistant, generate a separate set:
+
+```sh
+python3 tools/generate_ha_package.py --person alex --name Alex
+```
+
+This writes `build/alex/health_hook_alex.yaml` and `build/alex/health_hook_alex_summary.yaml` (optional AI summary):
+the same packages with their own webhook secret (`health_hook_alex_webhook_id`), sensors
+(`sensor.health_hook_alex_steps`…), events, scripts and journal (`/config/health_hook/journal_alex.jsonl`; the
+same `journal.py` serves everyone). Copy them to `/config/packages/`, add the secret, set Alex's notify action and
+restart. Install the app on Alex's iPhone the same way and give it Alex's webhook URL (`Health Hook Alex — send the
+setup link`). The first person's packages stay unchanged.
+
 ## Free Apple account: the 7-day limit
 
 With a free account, the signing profile expires 7 days after install and the app stops opening. Two helpers:
@@ -217,6 +232,11 @@ heure et par type de donnée ; envois espacés d'au moins 5 minutes ; pas quand 
 automatiques » de l'app et la clé `wakes` du JSON montrent ce qui s'est passé), en tirant vers
 le bas (déclenche le bilan IA ; avec `summary_on: every_sync` dans `health_hook_summary.yaml`, chaque envoi
 automatique le déclenche aussi : un appel à l'IA et une notification à chaque fois) et via le lien `healthhook://send`. Chaque envoi contient aussi les 7 derniers jours.
+
+**Plusieurs personnes** : `python3 tools/generate_ha_package.py --person alex --name Alex` crée dans `build/alex/`
+les mêmes packages avec leur propre secret (`health_hook_alex_webhook_id`), leurs capteurs
+(`sensor.health_hook_alex_…`), leur journal (`journal_alex.jsonl`) et leur bilan. On installe l'app sur l'iPhone
+d'Alex et on lui donne l'URL de son webhook. Les packages de la première personne ne changent pas.
 
 **Compte gratuit (7 jours)** : Home Assistant prévient la veille de l'expiration, et `tools/install-auto-reinstall.sh`
 installe sur le Mac une tâche qui réinstalle l'app toute seule quand il reste moins de 2 jours (iPhone sur le même Wi-Fi
