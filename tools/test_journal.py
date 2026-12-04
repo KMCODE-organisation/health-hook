@@ -51,6 +51,17 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(r["merged_days"], 0)
         self.assertFalse(Path(journal.JOURNAL).exists())
 
+    def test_person_has_its_own_journal(self):
+        default = journal.JOURNAL
+        journal.set_person("alex")
+        try:
+            self.assertEqual(Path(journal.JOURNAL).name, "journal_alex.jsonl")
+            self.assertEqual(Path(journal.JOURNAL).parent, Path(journal.__file__).resolve().parent)
+        finally:
+            journal.JOURNAL = default
+        with self.assertRaises(SystemExit):
+            journal.set_person("../x")
+
     def test_summary_new_values_against_baseline(self):
         today = date(2026, 3, 31)
         days = [{"date": (today - timedelta(days=i)).isoformat(), "steps": 1000 * i, "hrv": 40 + i} for i in range(0, 10)]

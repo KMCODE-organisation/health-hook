@@ -4,8 +4,13 @@
 Keep METRICS in sync with HealthHook/Catalog.swift (checked by tools/check.py).
 Run: python3 tools/generate_ha_package.py          (writes the package)
      python3 tools/generate_ha_package.py --check  (fails if the committed package is out of date)
+     python3 tools/generate_ha_package.py --person <id> [--name <Name>]
+         packages for one more person on the same Home Assistant (another iPhone): everything gets its own
+         identifiers (webhook secret, sensors, events, journal, AI summary), written to build/<id>/.
 """
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 TOTAL, LATEST, SLEEP, DAY_AVG = "total", "latest", "sleep", "day_avg"
@@ -236,14 +241,61 @@ FOOTER = f"""
           {{% if p.get('expires_at') %}}{{{{ p.expires_at }}}}{{% elif this.state not in ['unknown', 'unavailable', '', none] %}}{{{{ this.state }}}}{{% else %}}{{{{ none }}}}{{% endif %}}
 """
 
-PACKAGE = Path(__file__).resolve().parent.parent / "homeassistant" / "packages" / "health_hook.yaml"
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = ROOT / "homeassistant" / "packages" / "health_hook.yaml"
+SUMMARY = ROOT / "homeassistant" / "packages" / "health_hook_summary.yaml"
 
 
 def render():
     return HEADER + "\n".join(sensor(*m) for m in METRICS) + "\n" + FOOTER
 
 
+def slugify(text):
+    """Home Assistant's entity id rule (close enough for names): ascii, lowercase, `_` between words."""
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_")
+
+
+def personalize(text, person, name):
+    """A package (main or AI summary) for one more person: every `health_hook_…` identifier (secret, automation,
+    script, event, shell command, sensor) becomes `health_hook_<person>_…`, names and titles get the person's name,
+    the journal script gets `--person` (journal_<person>.jsonl). Paths (/config/health_hook/) are unchanged."""
+    text = re.sub(r"\bhealth_hook_(?=[a-z])", f"health_hook_{person}_", text)
+    text = text.replace("journal.py add", f"journal.py --person {person} add")
+    text = text.replace("journal.py summary", f"journal.py --person {person} summary")
+    text = text.replace("journal.jsonl", f"journal_{person}.jsonl")
+    text = re.sub(r"\bhealth_hook\.yaml", f"health_hook_{person}.yaml", text)
+    text = re.sub(r"^(\s*(?:- )?(?:name|alias|title): )Health Hook\b", rf"\g<1>Health Hook {name}", text, flags=re.M)
+    first, rest = text.split("\n", 1)
+    return f"{first} — {name} (generated with --person {person})\n{rest}"
+
+
+def write_person(person, name):
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", person):
+        sys.exit("--person: lowercase letters, digits and _ only (e.g. alex)")
+    name = name or person.replace("_", " ").title()
+    if slugify(name) != person:
+        sys.exit(f"--name {name!r} must give the entity ids of --person (it gives {slugify(name)!r})")
+    out = ROOT / "build" / person
+    out.mkdir(parents=True, exist_ok=True)
+    for src, dst in ((render(), f"health_hook_{person}.yaml"),
+                     (SUMMARY.read_text(encoding="utf-8"), f"health_hook_{person}_summary.yaml")):
+        (out / dst).write_text(personalize(src, person, name), encoding="utf-8")
+    print(f"{out}/: health_hook_{person}.yaml, health_hook_{person}_summary.yaml (optional AI summary)\n"
+          f"secrets.yaml: health_hook_{person}_webhook_id; sensors: sensor.health_hook_{person}_…; "
+          f"journal: /config/health_hook/journal_{person}.jsonl")
+
+
+def arg(flag):
+    return sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv[:-1] else None
+
+
 if __name__ == "__main__":
+    if "--person" in sys.argv:
+        if not arg("--person"):
+            sys.exit("usage: generate_ha_package.py --person <id> [--name <Name>]")
+        write_person(arg("--person"), arg("--name"))
+        sys.exit()
     out = render()
     if "--check" in sys.argv:
         if PACKAGE.read_text(encoding="utf-8") != out:

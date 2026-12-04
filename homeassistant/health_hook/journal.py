@@ -2,22 +2,32 @@
 """Health Hook journal: one JSON line per day (daily totals / averages sent by the app in `days`).
 
 Run by Home Assistant (shell_command, Core container, Python standard library only):
-  journal.py add <payload JSON, base64>        merges payload["days"] into the journal, by date
-  journal.py summary <today YYYY-MM-DD> [since YYYY-MM-DD | -]
+  journal.py [--person <id>] add <payload JSON, base64>        merges payload["days"] into the journal, by date
+  journal.py [--person <id>] summary <today YYYY-MM-DD> [since YYYY-MM-DD | -]
       prints a compact summary for the AI summary: only the metrics measured since the previous summary (7 days
       at most; today's partial daily totals wait for the next day), the average of these new values, the 30/90-day
       averages of the days before (baseline) and a fingerprint of the journal (unchanged = no new data).
 
-The journal lives next to this script: /config/health_hook/journal.jsonl (included in Home Assistant backups).
+The journal lives next to this script: /config/health_hook/journal.jsonl (included in Home Assistant backups);
+with --person <id> (packages made by generate_ha_package.py --person): journal_<id>.jsonl.
 """
 import base64
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import date, timedelta
 
 JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "journal.jsonl")
+
+
+def set_person(person):
+    """journal_<person>.jsonl next to this script (one more person on the same Home Assistant)."""
+    global JOURNAL
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", person):
+        sys.exit("--person: lowercase letters, digits and _ only")
+    JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"journal_{person}.jsonl")
 
 # Daily totals (cumulative metrics): today's value is partial
 DAILY_TOTALS = {
@@ -146,10 +156,14 @@ def summary(today_txt, since_txt):
 
 
 if __name__ == "__main__":
-    action = sys.argv[1] if len(sys.argv) > 1 else ""
-    if action == "add" and len(sys.argv) == 3:
-        add(sys.argv[2])
-    elif action == "summary" and len(sys.argv) >= 3:
-        summary(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "-")
+    args = sys.argv[1:]
+    if args[:1] == ["--person"] and len(args) >= 2:
+        set_person(args[1])
+        args = args[2:]
+    action = args[0] if args else ""
+    if action == "add" and len(args) == 2:
+        add(args[1])
+    elif action == "summary" and len(args) >= 2:
+        summary(args[1], args[2] if len(args) > 2 else "-")
     else:
-        sys.exit("usage: journal.py add <base64> | summary <YYYY-MM-DD> [since]")
+        sys.exit("usage: journal.py [--person <id>] add <base64> | summary <YYYY-MM-DD> [since]")
