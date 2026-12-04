@@ -1,1046 +1,1055 @@
 {
-  "sourceLanguage": "en",
-  "version": "1.0",
-  "strings": {
-    "%@ selected.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ sélectionnée(s)."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ selected." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sélectionnée(s)."
           }
         }
       }
     },
-    "%@ today (min / avg / max)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ du jour (min / moy / max)"
+    "%@ today (min / avg / max)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ du jour (min / moy / max)"
           }
         }
       }
     },
-    "Active energy": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Énergie active"
+    "Active energy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie active"
           }
         }
       }
     },
-    "Activity": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activité"
+    "Activity" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité"
           }
         }
       }
     },
-    "App valid until %@.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App valable jusqu'au %@."
+    "App valid until %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App valable jusqu'au %@."
           }
         }
       }
     },
-    "Automatic syncs": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envois automatiques"
+    "Automatic syncs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envois automatiques"
           }
         }
       }
     },
-    "Blood glucose": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glycémie"
+    "Blood glucose" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glycémie"
           }
         }
       }
     },
-    "Blood oxygen": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oxygène sanguin"
+    "Blood oxygen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin"
           }
         }
       }
     },
-    "Blood pressure (diastolic)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tension (diastolique)"
+    "Blood pressure (diastolic)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tension (diastolique)"
           }
         }
       }
     },
-    "Blood pressure (systolic)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tension (systolique)"
+    "Blood pressure (systolic)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tension (systolique)"
           }
         }
       }
     },
-    "Body": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corps"
+    "Body" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corps"
           }
         }
       }
     },
-    "Body fat": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masse grasse"
+    "Body fat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masse grasse"
           }
         }
       }
     },
-    "Body mass index": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indice de masse corporelle"
+    "Body mass index" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indice de masse corporelle"
           }
         }
       }
     },
-    "Body temperature": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Température corporelle"
+    "Body temperature" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température corporelle"
           }
         }
       }
     },
-    "Caffeine": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caféine"
+    "Caffeine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caféine"
           }
         }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler"
+    "Cancel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         }
       }
     },
-    "Carbohydrates": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glucides"
+    "Carbohydrates" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glucides"
           }
         }
       }
     },
-    "Change": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifier"
+    "Change" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
           }
         }
       }
     },
-    "Cycling distance": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance à vélo"
+    "Cycling distance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance à vélo"
           }
         }
       }
     },
-    "Data to send": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Données à envoyer"
+    "Data to send" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données à envoyer"
           }
         }
       }
     },
-    "Defaults": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Par défaut"
+    "Defaults" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut"
           }
         }
       }
     },
-    "Deselect all": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout désélectionner"
+    "Deselect all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout désélectionner"
           }
         }
       }
     },
-    "Dietary energy": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Énergie alimentaire"
+    "Dietary energy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie alimentaire"
           }
         }
       }
     },
-    "Double support time": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temps en double appui"
+    "Double support time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps en double appui"
           }
         }
       }
     },
-    "Enter the webhook URL below": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renseigne l'URL du webhook ci-dessous"
+    "Enter the webhook URL below" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renseigne l'URL du webhook ci-dessous"
           }
         }
       }
     },
-    "Environment": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Environnement"
+    "Environment" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environnement"
           }
         }
       }
     },
-    "Environmental sound levels": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niveaux sonores ambiants"
+    "Environmental sound levels" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveaux sonores ambiants"
           }
         }
       }
     },
-    "Exercise minutes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minutes d'exercice"
+    "Exercise minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes d'exercice"
           }
         }
       }
     },
-    "Failed": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec"
+    "Failed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec"
           }
         }
       }
     },
-    "Failed (%@): %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec (%@) : %@"
+    "Failed (%@): %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec (%@) : %@"
           }
         }
       }
     },
-    "Failed (%@): Health is unreadable while the iPhone is locked": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec (%@) : Santé est illisible tant que l'iPhone est verrouillé"
+    "Failed (%@): Health is unreadable while the iPhone is locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec (%@) : Santé est illisible tant que l'iPhone est verrouillé"
           }
         }
       }
     },
-    "Fiber": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fibres"
+    "Fiber" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fibres"
           }
         }
       }
     },
-    "Flights climbed": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Étages montés"
+    "Flights climbed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étages montés"
           }
         }
       }
     },
-    "Headphone audio levels": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niveaux audio du casque"
+    "Headphone audio levels" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveaux audio du casque"
           }
         }
       }
     },
-    "Heart & respiration": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cœur et respiration"
+    "Health Hook" : {
+      "shouldTranslate" : false
+    },
+    "Heart & respiration" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cœur et respiration"
           }
         }
       }
     },
-    "Heart rate": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fréquence cardiaque"
+    "Heart rate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque"
           }
         }
       }
     },
-    "Heart rate recovery (1 min)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Récupération cardiaque (1 min)"
+    "Heart rate recovery (1 min)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération cardiaque (1 min)"
           }
         }
       }
     },
-    "Heart rate variability (SDNN)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variabilité cardiaque (SDNN)"
+    "Heart rate variability (SDNN)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité cardiaque (SDNN)"
           }
         }
       }
     },
-    "Height": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taille"
+    "Height" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille"
           }
         }
       }
     },
-    "History sent: %@ days (%@)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Historique envoyé : %@ jours (%@)"
+    "History sent: %@ days (%@)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique envoyé : %@ jours (%@)"
           }
         }
       }
     },
-    "Home Assistant answered HTTP %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home Assistant a répondu HTTP %@"
+    "Home Assistant answered HTTP %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant a répondu HTTP %@"
           }
         }
       }
     },
-    "Home Assistant journal": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Journal Home Assistant"
+    "Home Assistant journal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal Home Assistant"
           }
         }
       }
     },
-    "Home Assistant webhook": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Webhook Home Assistant"
+    "Home Assistant webhook" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webhook Home Assistant"
           }
         }
       }
     },
-    "Import stopped after %@ days: %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import interrompu après %@ jours : %@"
+    "https://…/api/webhook/…" : {
+      "shouldTranslate" : false
+    },
+    "Import stopped after %@ days: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import interrompu après %@ jours : %@"
           }
         }
       }
     },
-    "Import stopped after %@ days: iPhone locked": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import interrompu après %@ jours : iPhone verrouillé"
+    "Import stopped after %@ days: iPhone locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import interrompu après %@ jours : iPhone verrouillé"
           }
         }
       }
     },
-    "Importing history: %@ / %@ days…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import de l'historique : %@ / %@ jours…"
+    "Importing history: %@ / %@ days…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import de l'historique : %@ / %@ jours…"
           }
         }
       }
     },
-    "Importing…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import en cours…"
+    "Importing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import en cours…"
           }
         }
       }
     },
-    "Invalid webhook URL": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "URL du webhook invalide"
+    "Invalid webhook URL" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL du webhook invalide"
           }
         }
       }
     },
-    "Last sent": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernier envoi"
+    "Last sent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier envoi"
           }
         }
       }
     },
-    "Lean body mass": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masse maigre"
+    "Lean body mass" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masse maigre"
           }
         }
       }
     },
-    "Mobility": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mobilité"
+    "Mobility" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobilité"
           }
         }
       }
     },
-    "Never sent": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jamais envoyé"
+    "Never sent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais envoyé"
           }
         }
       }
     },
-    "No automatic sync yet": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun envoi automatique pour l’instant"
+    "No automatic sync yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun envoi automatique pour l’instant"
           }
         }
       }
     },
-    "No data selected": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune donnée sélectionnée"
+    "No data selected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée sélectionnée"
           }
         }
       }
     },
-    "Nutrition": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutrition"
+    "Nutrition" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutrition"
           }
         }
       }
     },
-    "Once at the start, or after selecting new data: sends the last 12 months, day by day, to the Home Assistant journal. Sensors are not changed.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une fois au départ, ou après avoir coché de nouvelles données : envoie les 12 derniers mois, jour par jour, au journal de Home Assistant. Les capteurs ne changent pas."
+    "Once at the start, or after selecting new data: sends the last 12 months, day by day, to the Home Assistant journal. Sensors are not changed." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois au départ, ou après avoir coché de nouvelles données : envoie les 12 derniers mois, jour par jour, au journal de Home Assistant. Les capteurs ne changent pas."
           }
         }
       }
     },
-    "Protein": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Protéines"
+    "Protein" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines"
           }
         }
       }
     },
-    "Respiratory rate": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fréquence respiratoire"
+    "Respiratory rate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence respiratoire"
           }
         }
       }
     },
-    "Resting energy": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Énergie au repos"
+    "Resting energy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie au repos"
           }
         }
       }
     },
-    "Resting heart rate": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fréquence cardiaque au repos"
+    "Resting heart rate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque au repos"
           }
         }
       }
     },
-    "Save": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrer"
+    "Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
           }
         }
       }
     },
-    "Select all": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout sélectionner"
+    "Select all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
           }
         }
       }
     },
-    "Selection": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sélection"
+    "Selection" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélection"
           }
         }
       }
     },
-    "Send 1 year of history": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoyer 1 an d'historique"
+    "Send 1 year of history" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer 1 an d'historique"
           }
         }
       }
     },
-    "Sends when Apple Health gets new data, even when the app is closed (at most every few minutes; not while the iPhone is locked). Pull down to send now and ask Home Assistant for a summary, if set up.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoi dès qu'Apple Santé reçoit de nouvelles données, même app fermée (au plus toutes les quelques minutes ; pas quand l'iPhone est verrouillé). Tire vers le bas pour envoyer tout de suite et demander un bilan à Home Assistant, s'il est configuré."
+    "Sends when Apple Health gets new data, even when the app is closed (at most every few minutes; not while the iPhone is locked). Pull down to send now and ask Home Assistant for a summary, if set up." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi dès qu'Apple Santé reçoit de nouvelles données, même app fermée (au plus toutes les quelques minutes ; pas quand l'iPhone est verrouillé). Tire vers le bas pour envoyer tout de suite et demander un bilan à Home Assistant, s'il est configuré."
           }
         }
       }
     },
-    "Sent": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoyé"
+    "Sent" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé"
           }
         }
       }
     },
-    "Sent (%@) on %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoyé (%@) le %@"
+    "Sent (%@) on %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé (%@) le %@"
           }
         }
       }
     },
-    "Six-minute walk": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test de marche de six minutes"
+    "Six-minute walk" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test de marche de six minutes"
           }
         }
       }
     },
-    "Skipped (sent less than 5 minutes ago)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ignoré (envoi il y a moins de 5 minutes)"
+    "Skipped (sent less than 5 minutes ago)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignoré (envoi il y a moins de 5 minutes)"
           }
         }
       }
     },
-    "Sleep": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sommeil"
+    "Sleep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil"
           }
         }
       }
     },
-    "Sodium": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sodium"
+    "Sodium" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sodium"
           }
         }
       }
     },
-    "Stand minutes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minutes debout"
+    "Stand minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes debout"
           }
         }
       }
     },
-    "Started by iOS when Apple Health gets new data. “iPhone locked”: Health data cannot be read while the iPhone is locked; the app asks iOS to try again a bit later.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lancés par iOS quand Apple Santé reçoit de nouvelles données. « iPhone verrouillé » : les données Santé sont illisibles tant que l’iPhone est verrouillé ; l’app demande à iOS de réessayer un peu plus tard."
+    "Started by iOS when Apple Health gets new data. “iPhone locked”: Health data cannot be read while the iPhone is locked; the app asks iOS to try again a bit later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancés par iOS quand Apple Santé reçoit de nouvelles données. « iPhone verrouillé » : les données Santé sont illisibles tant que l’iPhone est verrouillé ; l’app demande à iOS de réessayer un peu plus tard."
           }
         }
       }
     },
-    "Step length": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Longueur de pas"
+    "Step length" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longueur de pas"
           }
         }
       }
     },
-    "Steps": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas"
+    "Steps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
           }
         }
       }
     },
-    "Sugar": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sucres"
+    "Sugar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucres"
           }
         }
       }
     },
-    "Swimming distance": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance de natation"
+    "Swimming distance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance de natation"
           }
         }
       }
     },
-    "Swimming strokes": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mouvements de nage"
+    "Swimming strokes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouvements de nage"
           }
         }
       }
     },
-    "The webhook URL must start with https:// (iOS blocks unencrypted connections)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’URL du webhook doit commencer par https:// (iOS bloque les connexions non chiffrées)"
+    "The webhook URL must start with https:// (iOS blocks unencrypted connections)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’URL du webhook doit commencer par https:// (iOS bloque les connexions non chiffrées)"
           }
         }
       }
     },
-    "Time in daylight": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temps à la lumière du jour"
+    "Time in daylight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps à la lumière du jour"
           }
         }
       }
     },
-    "Total fat": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lipides"
+    "Total fat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lipides"
           }
         }
       }
+    },
+    "URL" : {
+      "shouldTranslate" : false
     },
-    "Use it": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser"
+    "Use it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser"
           }
         }
       }
     },
-    "Use this Home Assistant?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser ce Home Assistant ?"
+    "Use this Home Assistant?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ce Home Assistant ?"
           }
         }
       }
     },
-    "VO2 max": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VO2 max"
+    "VO2 max" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO2 max"
           }
         }
       }
     },
-    "Waist circumference": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tour de taille"
+    "Waist circumference" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour de taille"
           }
         }
       }
     },
-    "Walking + running distance": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance marche + course"
+    "Walking + running distance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance marche + course"
           }
         }
       }
     },
-    "Walking asymmetry": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Asymétrie de marche"
+    "Walking asymmetry" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asymétrie de marche"
           }
         }
       }
     },
-    "Walking heart rate average": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fréquence cardiaque moyenne à la marche"
+    "Walking heart rate average" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque moyenne à la marche"
           }
         }
       }
     },
-    "Walking speed": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitesse de marche"
+    "Walking speed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse de marche"
           }
         }
       }
     },
-    "Walking steadiness": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stabilité de marche"
+    "Walking steadiness" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabilité de marche"
           }
         }
       }
     },
-    "Water": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eau"
+    "Water" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
           }
         }
       }
     },
-    "Weight": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Poids"
+    "Weight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids"
           }
         }
       }
     },
-    "Wrist temperature (sleep)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Température au poignet (sommeil)"
+    "Wrist temperature (sleep)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température au poignet (sommeil)"
           }
         }
       }
     },
-    "Your Health data will be sent to %@. Only accept a link that comes from your own Home Assistant.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tes données Santé seront envoyées à %@. N'accepte qu'un lien venant de ton propre Home Assistant."
+    "Your Health data will be sent to %@. Only accept a link that comes from your own Home Assistant." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données Santé seront envoyées à %@. N'accepte qu'un lien venant de ton propre Home Assistant."
           }
         }
       }
     },
-    "app open": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "app ouverte"
+    "app open" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app ouverte"
           }
         }
       }
     },
-    "background": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arrière-plan"
+    "background" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "arrière-plan"
           }
         }
       }
     },
-    "configured": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "configurée"
+    "configured" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "configurée"
           }
         }
       }
     },
-    "history": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "historique"
+    "history" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "historique"
           }
         }
       }
     },
-    "iPhone locked": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone verrouillé"
+    "iPhone locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone verrouillé"
           }
         }
       }
     },
-    "in the background": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "en arrière-plan"
+    "in the background" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en arrière-plan"
           }
         }
       }
     },
-    "link": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lien"
+    "link" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lien"
           }
         }
       }
     },
-    "new Health data": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "nouvelles données Santé"
+    "new Health data" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nouvelles données Santé"
           }
         }
       }
     },
-    "pull to refresh": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tirer pour rafraîchir"
+    "pull to refresh" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tirer pour rafraîchir"
           }
         }
       }
     },
-    "settings": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "réglages"
+    "settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "réglages"
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }
