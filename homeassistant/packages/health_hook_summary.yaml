@@ -61,6 +61,9 @@ script:
       - if: "{{ fingerprint != '' and fingerprint == state_attr('sensor.health_hook_summary', 'fingerprint') }}"
         then:
           - stop: No new data since the previous summary
+      - if: "{{ not (journal.stdout | from_json).metrics | default({}) }}"
+        then:
+          - stop: No new measurement since the previous summary
       - action: ai_task.generate_data
         data:
           task_name: Health summary
@@ -73,9 +76,14 @@ script:
             overall state and the current trend, then one sentence with a single simple, concrete suggestion.
 
             Rules: no medical diagnosis and no alarmist tone; if something looks concerning repeatedly (blood oxygen
-            often low, resting heart rate clearly rising…), the suggestion is to talk to a doctor. Averages use complete
-            days; "today" is partial for daily totals (steps, energy…), but today's sleep is last night. Ignore missing
-            or too sparse data.
+            often low, resting heart rate clearly rising…), the suggestion is to talk to a doctor.
+
+            Data: only the metrics measured since the previous summary (`new_since`); a metric that is absent has no
+            new measurement and must not be mentioned. `new_avg` is the average of the new values over `new_days`
+            days; `baseline_avg30`/`baseline_avg90` are the averages of the days before, over `baseline_days30`/
+            `baseline_days90` measured days. Daily totals (steps, energy…) only count complete days; sleep is per
+            night. One or two new values are not a trend: only mention a change when it is large or confirmed by
+            several days, and ignore baselines with few measured days.
 
             {% set prev = state_attr('sensor.health_hook_summary', 'text') %}{% if prev %}Previous summary ({{ state_attr('sensor.health_hook_summary', 'until') }}), to account for the evolution without repeating it:
             {{ prev }}{% else %}This is the first summary.{% endif %}

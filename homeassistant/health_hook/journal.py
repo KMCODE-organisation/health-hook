@@ -4,9 +4,9 @@
 Run by Home Assistant (shell_command, Core container, Python standard library only):
   journal.py add <payload JSON, base64>        merges payload["days"] into the journal, by date
   journal.py summary <today YYYY-MM-DD> [since YYYY-MM-DD | -]
-      prints a compact summary for the AI summary: 7/30/90-day averages (complete days), today (partial for
-      totals; sleep = last night), yesterday, the days since the previous summary (7 at most) and a fingerprint
-      of the journal (unchanged = no new data).
+      prints a compact summary for the AI summary: only the metrics measured since the previous summary (7 days
+      at most; today's partial daily totals wait for the next day), the average of these new values, the 30/90-day
+      averages of the days before (baseline) and a fingerprint of the journal (unchanged = no new data).
 
 The journal lives next to this script: /config/health_hook/journal.jsonl (included in Home Assistant backups).
 """
@@ -18,6 +18,13 @@ import sys
 from datetime import date, timedelta
 
 JOURNAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "journal.jsonl")
+
+# Daily totals (cumulative metrics): today's value is partial
+DAILY_TOTALS = {
+    "steps", "walking_running_distance", "cycling_distance", "swimming_distance", "flights_climbed", "active_energy",
+    "resting_energy", "exercise_time", "stand_time", "swimming_strokes", "time_in_daylight",
+    "dietary_energy", "protein", "carbohydrates", "fat", "sugar", "fiber", "sodium", "caffeine", "water",
+}
 
 UNITS = {
     "steps": "steps", "walking_running_distance": "km", "cycling_distance": "km", "swimming_distance": "m",
@@ -85,15 +92,26 @@ def rnd(v):
 
 
 def summary(today_txt, since_txt):
+    """Only the metrics measured since the previous summary: the average of their new values, compared with
+    the days before (baseline). A metric without a new measurement is left out, so an old value (e.g. a single
+    resting heart rate from days ago) is never presented as the current trend."""
     journal = load()
     today = date.fromisoformat(today_txt)
-    yesterday = today - timedelta(days=1)
 
-    def values(key, n):
-        # n complete days before today
+    # New days: since the previous summary (its day included: it was partial), 7 at most
+    start = today - timedelta(days=6)
+    if since_txt and since_txt != "-":
+        try:
+            start = max(start, date.fromisoformat(since_txt[:10]))
+        except ValueError:
+            pass
+    new_days = [(start + timedelta(days=i)).isoformat() for i in range((today - start).days + 1)]
+
+    def baseline(key, n):
+        # n days before the new days
         out = []
         for i in range(1, n + 1):
-            v = journal.get((today - timedelta(days=i)).isoformat(), {}).get(key)
+            v = journal.get((start - timedelta(days=i)).isoformat(), {}).get(key)
             if is_number(v):
                 out.append(v)
         return out
@@ -103,43 +121,27 @@ def summary(today_txt, since_txt):
                   key=lambda k: order.index(k) if k in order else len(order))
     metrics = {}
     for key in keys:
-        v90 = values(key, 90)
-        now = journal.get(today.isoformat(), {}).get(key)
-        if not v90 and not is_number(now):
+        # today's daily total is partial: counted the next time, once the day is complete
+        days = [d for d in new_days if not (key in DAILY_TOTALS and d == today_txt)]
+        new = [journal.get(d, {}).get(key) for d in days]
+        new = [v for v in new if is_number(v)]
+        if not new:
             continue
-        m = {"unit": UNITS.get(key, "")}
-        if is_number(now):
-            m["today"] = rnd(now)
-        y = journal.get(yesterday.isoformat(), {}).get(key)
-        if is_number(y):
-            m["yesterday"] = rnd(y)
-        for n in (7, 30, 90):
-            v = values(key, n)
+        m = {"unit": UNITS.get(key, ""), "new_avg": rnd(sum(new) / len(new)), "new_days": len(new)}
+        for n in (30, 90):
+            v = baseline(key, n)
             if v:
-                m[f"avg{n}"] = rnd(sum(v) / len(v))
-        v30 = values(key, 30)
-        if v30:
-            m["min30"], m["max30"] = rnd(min(v30)), rnd(max(v30))
-        m["days_measured_90"] = len(v90)
+                m[f"baseline_avg{n}"] = rnd(sum(v) / len(v))
+                m[f"baseline_days{n}"] = len(v)
         metrics[key] = m
-
-    # Days since the previous summary (its day included: it was partial), 7 at most
-    start = today - timedelta(days=6)
-    if since_txt and since_txt != "-":
-        try:
-            start = max(start, date.fromisoformat(since_txt[:10]))
-        except ValueError:
-            pass
-    recent = [journal[d] for d in sorted(journal) if start.isoformat() <= d <= today.isoformat()]
 
     dates = sorted(journal)
     fingerprint = hashlib.sha1("".join(json.dumps(journal[d], sort_keys=True) for d in dates).encode()).hexdigest()[:16]
     print(json.dumps({
         "fingerprint": fingerprint,
         "today": today.isoformat(),
-        "journal": {"first_day": dates[0] if dates else None, "days": len(dates)},
+        "new_since": start.isoformat(),
         "metrics": metrics,
-        "days_since_previous_summary": recent,
     }, ensure_ascii=False, separators=(",", ":")))
 
 
