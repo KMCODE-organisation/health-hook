@@ -1,7 +1,8 @@
 # Health Hook — optional AI summary (requires health_hook.yaml, the journal script and an AI Task entity)
 #
-# After a pull-to-refresh in the app (or after every sync, see `summary_on` below), sends a compact, fixed-size summary of the journal (7/30/90-day averages per
-# metric, days since the previous summary, previous summary as memory) to an AI Task entity (OpenAI, Anthropic,
+# After a pull-to-refresh in the app (or after every sync, see `summary_on` below), sends a compact, fixed-size summary
+# (each metric's latest measurement from the last 24 hours with its 7/30/90-day averages, previous summary as
+# memory) to an AI Task entity (OpenAI, Anthropic,
 # Google, Ollama…: Settings → Devices & services). No new summary when the journal has not changed.
 # Result: sensor.health_hook_summary (attribute `text`) + a notification.
 #
@@ -63,7 +64,7 @@ script:
           - stop: No new data since the previous summary
       - if: "{{ not (journal.stdout | from_json).metrics | default({}) }}"
         then:
-          - stop: No new measurement since the previous summary
+          - stop: No measurement in the last 24 hours
       - action: ai_task.generate_data
         data:
           task_name: Health summary
@@ -78,12 +79,12 @@ script:
             Rules: no medical diagnosis and no alarmist tone; if something looks concerning repeatedly (blood oxygen
             often low, resting heart rate clearly rising…), the suggestion is to talk to a doctor.
 
-            Data: only the metrics measured since the previous summary (`new_since`); a metric that is absent has no
-            new measurement and must not be mentioned. `new_avg` is the average of the new values over `new_days`
-            days; `baseline_avg30`/`baseline_avg90` are the averages of the days before, over `baseline_days30`/
-            `baseline_days90` measured days. Daily totals (steps, energy…) only count complete days; sleep is per
-            night. One or two new values are not a trend: only mention a change when it is large or confirmed by
-            several days, and ignore baselines with few measured days.
+            Data: for each metric, its latest measurement from the last 24 hours (`value`, `measured`: when);
+            a metric that is absent has no measurement in the last 24 hours and must not be mentioned. Daily totals
+            (steps, energy…) are yesterday's complete day; sleep is last night. `baseline_avg7`/`baseline_avg30`/
+            `baseline_avg90` are the averages of the days before, over `baseline_days7`/`baseline_days30`/
+            `baseline_days90` measured days. A single value is not a trend: only mention a change when it is large or
+            consistent with the previous summary, and ignore baselines with few measured days.
 
             {% set prev = state_attr('sensor.health_hook_summary', 'text') %}{% if prev %}Previous summary ({{ state_attr('sensor.health_hook_summary', 'until') }}), to account for the evolution without repeating it:
             {{ prev }}{% else %}This is the first summary.{% endif %}
