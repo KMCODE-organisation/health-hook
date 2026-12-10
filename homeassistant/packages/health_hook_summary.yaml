@@ -1,8 +1,7 @@
 # Health Hook — optional AI summary (requires health_hook.yaml, the journal script and an AI Task entity)
 #
 # After a pull-to-refresh in the app (or after every sync, see `summary_on` below), sends a compact, fixed-size summary
-# (each metric's latest measurement from the last 24 hours with its 7/30/90-day averages, previous summary as
-# memory) to an AI Task entity (OpenAI, Anthropic,
+# (each metric's latest measurement from the last 24 hours with its 7/30/90-day averages) to an AI Task entity (OpenAI, Anthropic,
 # Google, Ollama…: Settings → Devices & services). No new summary when the journal has not changed.
 # Result: sensor.health_hook_summary (attribute `text`) + a notification.
 #
@@ -76,18 +75,24 @@ script:
             Format: plain text in {{ language }}, very short, no title, no list, no numbers: one sentence about the
             overall state and the current trend, then one sentence with a single simple, concrete suggestion.
 
-            Rules: no medical diagnosis and no alarmist tone; if something looks concerning repeatedly (blood oxygen
-            often low, resting heart rate clearly rising…), the suggestion is to talk to a doctor.
+            Tone: factual and balanced. Start from what is going well when the data shows it (activity, sleep,
+            blood oxygen in the usual range…). No medical diagnosis, no alarmist words.
 
             Data: for each metric, its latest measurement from the last 24 hours (`value`, `measured`: when);
             a metric that is absent has no measurement in the last 24 hours and must not be mentioned. Daily totals
-            (steps, energy…) are yesterday's complete day; sleep is last night. `baseline_avg7`/`baseline_avg30`/
+            (steps, energy, exercise…): `value` is yesterday's complete day and `today_so_far` today's total at
+            {{ now().strftime('%H:%M') }} (partial). Sleep is last night. `baseline_avg7`/`baseline_avg30`/
             `baseline_avg90` are the averages of the days before, over `baseline_days7`/`baseline_days30`/
-            `baseline_days90` measured days. A single value is not a trend: only mention a change when it is large or
-            consistent with the previous summary, and ignore baselines with few measured days.
+            `baseline_days90` measured days (absent: too few days to compare).
 
-            {% set prev = state_attr('sensor.health_hook_summary', 'text') %}{% if prev %}Previous summary ({{ state_attr('sensor.health_hook_summary', 'until') }}), to account for the evolution without repeating it:
-            {{ prev }}{% else %}This is the first summary.{% endif %}
+            Before writing, check each statement against the figures:
+            - activity is low only when yesterday AND today so far are both clearly below `baseline_avg30`; a calm
+              day followed by an active one is not low activity;
+            - a single measurement is not a trend: an unusual value (e.g. a resting heart rate taken on a workout
+              day) is at most mentioned neutrally;
+            - a concern needs a 7-day average clearly away from the 30- or 90-day one; only then may the suggestion
+              be to talk to a doctor;
+            - when nothing stands out, say so.
 
             Data (JSON):
             {{ journal.stdout }}

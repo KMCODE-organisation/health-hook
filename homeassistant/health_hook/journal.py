@@ -28,6 +28,9 @@ LATEST = os.path.join(HERE, "latest.json")
 # A measurement is part of the summary when it is at most this old
 MAX_AGE = timedelta(hours=24)
 
+# A baseline (average of the n days before) is given only with at least this many measured days
+MIN_DAYS = {7: 4, 30: 10, 90: 20}
+
 
 def set_person(person):
     """journal_<person>.jsonl and latest_<person>.json next to this script (one more person on the same HA)."""
@@ -156,8 +159,11 @@ def summary(today_txt, since_txt="-", now=None):
 
     - metrics with a sample time (`latest`, sent by the app for "latest value" metrics): the latest sample,
       if at most 24 hours old;
-    - otherwise, from the daily journal: daily totals (steps, energy…) → yesterday's complete day (today's total
-      is partial); sleep → the night ending today; daily averages (heart rate…) → today so far."""
+    - otherwise, from the daily journal: daily totals (steps, energy…) → yesterday's complete day, plus today's
+      total so far (`today_so_far`, partial: today's activity counts too); sleep → the night ending today; daily
+      averages (heart rate…) → today so far.
+
+    Baselines with too few measured days (MIN_DAYS) are left out: comparing with 3 days is noise."""
     journal = load()
     latest = load_latest()
     today = date.fromisoformat(today_txt)
@@ -177,6 +183,7 @@ def summary(today_txt, since_txt="-", now=None):
     keys = sorted(keys, key=lambda k: order.index(k) if k in order else len(order))
     metrics = {}
     for key in keys:
+        so_far = None
         sample = latest.get(key) or {}
         at = parse_time(sample.get("at")) if key in UNITS else None
         if at is not None and is_number(sample.get("value")):
@@ -189,18 +196,22 @@ def summary(today_txt, since_txt="-", now=None):
         elif key in DAILY_TOTALS:
             ref = today - timedelta(days=1)
             value, measured = day_value(ref, key), "yesterday (complete day)"
+            so_far = day_value(today, key)
         elif key == "sleep":
             ref = today
             value, measured = day_value(ref, key), "last night"
         else:
             ref = today
             value, measured = day_value(ref, key), "today so far (daily average)"
-        if value is None:
+        today_so_far = so_far
+        if value is None and today_so_far is None:
             continue
-        m = {"unit": UNITS.get(key, ""), "value": rnd(value), "measured": measured}
+        m = {"unit": UNITS.get(key, ""), "value": None if value is None else rnd(value), "measured": measured}
+        if today_so_far is not None:
+            m["today_so_far"] = rnd(today_so_far)
         for n in (7, 30, 90):
             v = baseline(key, ref, n)
-            if v:
+            if len(v) >= MIN_DAYS[n]:
                 m[f"baseline_avg{n}"] = rnd(sum(v) / len(v))
                 m[f"baseline_days{n}"] = len(v)
         metrics[key] = m
