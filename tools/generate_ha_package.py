@@ -243,9 +243,9 @@ FOOTER = f"""
           {P}{{% if p.get('settings') is mapping %}}{{{{ now().isoformat() }}}}{{% else %}}{{{{ this.state }}}}{{% endif %}}
         attributes:
           goals: >-
-            {P}{{{{ p.settings.get('goals') or {{}} if p.get('settings') is mapping else this.attributes.get('goals', {{}}) }}}}
+            {P}{{{{ p.settings.get('goals') or {{}} if p.get('settings') is mapping else this.attributes.get('goals') }}}}
           summary: >-
-            {P}{{{{ p.settings.get('summary') or {{}} if p.get('settings') is mapping else this.attributes.get('summary', {{}}) }}}}
+            {P}{{{{ p.settings.get('summary') or {{}} if p.get('settings') is mapping else this.attributes.get('summary') }}}}
       - name: Health Hook app expiration
         unique_id: health_hook_app_expiration
         device_class: timestamp

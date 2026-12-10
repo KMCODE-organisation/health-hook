@@ -23,14 +23,19 @@ automation:
     max_exceeded: silent
     variables:
       summary_on: schedule  # schedule | manual | every_sync
+    trigger_variables:
+      # Until the app has sent its settings (Goals and summary screen)
+      default_times: {morning: "08:30", evening: "21:00"}
     triggers:
       - trigger: template
         value_template: >-
-          {{ (state_attr('sensor.health_hook_settings', 'summary') or {}).get('morning') == now().strftime('%H:%M') }}
+          {% set s = state_attr('sensor.health_hook_settings', 'summary') %}
+          {{ (s if s is mapping else default_times).get('morning') == now().strftime('%H:%M') }}
         id: morning
       - trigger: template
         value_template: >-
-          {{ (state_attr('sensor.health_hook_settings', 'summary') or {}).get('evening') == now().strftime('%H:%M') }}
+          {% set s = state_attr('sensor.health_hook_settings', 'summary') %}
+          {{ (s if s is mapping else default_times).get('evening') == now().strftime('%H:%M') }}
         id: evening
       - trigger: event
         event_type: health_hook_manual_sync
