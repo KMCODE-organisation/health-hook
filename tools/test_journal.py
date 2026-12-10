@@ -105,6 +105,23 @@ class JournalTest(unittest.TestCase):
         self.assertEqual(list(m), ["spo2"])   # 23 h old; yesterday's sleep and averages are not part of it
         self.assertEqual(m["spo2"]["measured"], "23 h ago")
 
+    def test_summary_daily_total_today_so_far(self):
+        # a calm yesterday and an active today: both are given
+        run(journal.add, b64([{"date": "2026-03-30", "steps": 3000}, {"date": "2026-03-31", "steps": 5400,
+                                                                       "exercise_time": 69}]))
+        m = self.summary()["metrics"]
+        self.assertEqual((m["steps"]["value"], m["steps"]["today_so_far"]), (3000, 5400))
+        # no total yesterday: today's still counts
+        self.assertEqual((m["exercise_time"]["value"], m["exercise_time"]["today_so_far"]), (None, 69))
+
+    def test_summary_baselines_need_enough_days(self):
+        days = [{"date": (date(2026, 3, 30) - timedelta(days=i)).isoformat(), "resting_heart_rate": 70}
+                for i in range(1, 4)]   # 3 days before the measurement's day
+        run(journal.add, b64(days, {"resting_heart_rate": [94, "2026-03-31T11:00:00Z"]}))
+        m = self.summary()["metrics"]["resting_heart_rate"]
+        self.assertEqual(m["value"], 94)
+        self.assertNotIn("baseline_avg7", m)   # 3 days < 4: no comparison
+
     def test_summary_fingerprint(self):
         run(journal.add, b64([{"date": "2026-03-31", "sleep": 7}]))
         s = self.summary()

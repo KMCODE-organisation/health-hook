@@ -33,7 +33,9 @@ Apple Health works as a source: iPhone, Apple Watch, smart rings, scales, blood 
 - **Optional AI summary** with any Home Assistant AI Task provider (OpenAI, Anthropic, Google, Ollama…): one sentence
   on your trend and one suggestion, only when there is new data, after a pull to refresh or (option `summary_on:
   every_sync`) after every automatic sync. Each metric's latest measurement from the last 24 hours is used (older
-  ones are left out), so refreshing twice does not drop last night's sleep. The input sent to the model has a fixed size,
+  ones are left out), so refreshing twice does not drop last night's sleep. Daily totals give yesterday's complete
+  day and today's total so far, and comparisons need enough measured days, so a calm day or a single unusual reading
+  does not read as a worrying trend. The input sent to the model has a fixed size,
   whatever the length of your history.
 - The webhook URL is stored in the iOS Keychain. Health data only goes to your Home Assistant.
 
@@ -232,7 +234,7 @@ l'app doit alors être réinstallée tous les 7 jours), un Home Assistant joigna
 heure et par type de donnée ; envois espacés d'au moins 5 minutes ; pas quand l'iPhone est verrouillé : l'app redemande alors un envoi à iOS un peu plus tard ; la liste « Envois
 automatiques » de l'app et la clé `wakes` du JSON montrent ce qui s'est passé), en tirant vers
 le bas (déclenche le bilan IA ; avec `summary_on: every_sync` dans `health_hook_summary.yaml`, chaque envoi
-automatique le déclenche aussi : un appel à l'IA et une notification à chaque fois ; le bilan prend la dernière mesure de chaque donnée si elle a moins de 24 h, les plus anciennes sont ignorées) et via le lien `healthhook://send`. Chaque envoi contient aussi les 7 derniers jours.
+automatique le déclenche aussi : un appel à l'IA et une notification à chaque fois ; le bilan prend la dernière mesure de chaque donnée si elle a moins de 24 h, les plus anciennes sont ignorées ; pour les totaux du jour, la veille complète et le total du jour en cours, et pas de comparaison sur trop peu de jours : une journée calme ou une mesure isolée ne passe pas pour une tendance inquiétante) et via le lien `healthhook://send`. Chaque envoi contient aussi les 7 derniers jours.
 
 **Plusieurs personnes** : `python3 tools/generate_ha_package.py --person alex --name Alex` crée dans `build/alex/`
 les mêmes packages avec leur propre secret (`health_hook_alex_webhook_id`), leurs capteurs
