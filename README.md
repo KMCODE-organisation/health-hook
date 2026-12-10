@@ -34,8 +34,7 @@ Apple Health works as a source: iPhone, Apple Watch, smart rings, scales, blood 
   balanced reading of your days, in the morning and the evening at the times set in the app (**Goals and summary**,
   with your step, exercise and sleep goals), and after a pull to refresh. The journal script prepares the figures
   (the last 14 days, your usual range for each metric over 90 days, recent measurements, what stands out, goals) so
-  the model interprets instead of calculating; it first writes an analysis that checks each point against the
-  figures (kept in the `analysis` attribute), then the summary. A single unusual reading or a calm day does not
+  the model interprets instead of calculating, and weighs each point against the figures before writing. A single unusual reading or a calm day does not
   read as a worrying trend. The input has a fixed size, whatever the length of your history.
 - The webhook URL is stored in the iOS Keychain. Health data only goes to your Home Assistant.
 
@@ -242,8 +241,8 @@ le bas (déclenche aussi un bilan IA) et via le lien `healthhook://send`. Chaque
 **Bilan IA** (facultatif, `health_hook_summary.yaml`) : le matin et le soir aux heures réglées dans l'app
 (**Objectifs et bilan**, avec tes objectifs de pas, d'exercice et de sommeil) et quand tu tires vers le bas. Le
 script du journal prépare les chiffres (les 14 derniers jours, ta plage habituelle sur 90 jours pour chaque donnée,
-les mesures récentes, ce qui sort de l'ordinaire, les objectifs) ; le modèle écrit d'abord une analyse qui vérifie
-chaque point contre les chiffres (attribut `analysis`), puis le bilan. Une journée calme ou une mesure isolée ne
+les mesures récentes, ce qui sort de l'ordinaire, les objectifs) ; le modèle pèse chaque point contre les chiffres avant
+d'écrire. Une journée calme ou une mesure isolée ne
 passe pas pour une tendance inquiétante. Un modèle qui raisonne (par ex. Claude Sonnet, réflexion adaptative) lit
 mieux les données qu'un petit modèle.
 

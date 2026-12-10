@@ -3,9 +3,11 @@
 # At the morning and evening times set in the app (Goals and summary), and after a pull-to-refresh in the app, sends
 # the input prepared by the journal script (the last 14 days, the usual range of each metric, recent measurements,
 # what stands out, goals) to an AI Task entity (OpenAI, Anthropic, Google, Ollama…: Settings → Devices & services).
-# The model first writes an analysis that checks each point against the figures, then the summary from it.
-# Result: sensor.health_hook_summary (attributes `text` and `analysis`) + a notification with the text.
+# The model weighs each point against the figures before writing (a model that reasons does this best).
+# Result: sensor.health_hook_summary (attribute `text`) + a notification.
 # A model that can reason (e.g. Claude Sonnet with adaptive thinking) gives a better reading than a small one.
+# Do not ask the model to write out its checks in a separate field (structured "analysis" output): Claude Sonnet 5.5
+# refused that request (API refusal, 2026-12-10); its own reasoning already does the weighing.
 #
 # ⚠ Privacy: with a cloud AI provider, these health figures leave your home. Use a local model (Ollama) to avoid it.
 #
@@ -127,14 +129,14 @@ script:
             - `notable`: what is outside the usual range, and runs of 3+ days in a row outside it.
             - `goals` (optional, set by the person): goal, yesterday, today so far, days met out of the last 7.
 
-            First write `analysis`, for yourself (not shown in the notification): list the candidate points
-            (trends over the 14 days, goals, notable items), and for each one check it against the figures,
-            judge how reliable it is (one day or one reading vs a trend over several days, number of measured
-            days, partial day, links such as a workout raising heart rate or a short night lowering HRV), and
-            decide whether it is worth saying. Keep only what holds.
+            Before writing, weigh each candidate point (trends over the 14 days, goals, notable items) against the
+            figures: one day or one reading vs a trend over several days, number of measured days, partial day,
+            links such as a workout raising heart rate or a short night lowering HRV. Keep only what holds.
 
-            Then write `summary` in {{ language }}, from the analysis only:
+            Write the summary in {{ language }}, from the points that hold:
             - 2 to 4 short sentences, about 60 words at most, plain text, no title, no list, no markdown;
+              address the person informally (e.g. "tu" in French), units and numbers written the
+              {{ language }} way;
             - start with what is going well when the data shows it, with one or two key figures said naturally
               ("7 h 10 of sleep", "about 9,000 steps");
             - at most one point of attention, only if it is a trend over several days or a clear goal gap, said
@@ -145,31 +147,17 @@ script:
 
             Data (JSON):
             {{ journal.stdout }}
-          structure:
-            analysis:
-              description: Points checked against the figures, reliability, what is kept
-              required: true
-              selector:
-                text:
-                  multiline: true
-            summary:
-              description: The summary shown to the person
-              required: true
-              selector:
-                text:
-                  multiline: true
         response_variable: answer
       - event: health_hook_summary
         event_data:
-          text: "{{ answer.data.summary }}"
-          analysis: "{{ answer.data.analysis }}"
+          text: "{{ answer.data }}"
           mode: "{{ mode }}"
           until: "{{ now().date().isoformat() }}"
           fingerprint: "{{ fingerprint }}"
       - action: notify.notify
         data:
           title: Health summary
-          message: "{{ answer.data.summary | truncate(1000) }}"
+          message: "{{ answer.data | truncate(1000) }}"
 
 template:
   - triggers:
@@ -183,7 +171,6 @@ template:
         state: "{{ now().isoformat() }}"
         attributes:
           text: "{{ trigger.event.data.text }}"
-          analysis: "{{ trigger.event.data.analysis }}"
           mode: "{{ trigger.event.data.mode }}"
           until: "{{ trigger.event.data.until }}"
           fingerprint: "{{ trigger.event.data.fingerprint }}"
