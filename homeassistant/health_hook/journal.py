@@ -4,14 +4,15 @@ sample of each "latest value" metric with its time (`latest`).
 
 Run by Home Assistant (shell_command, Core container, Python standard library only):
   journal.py [--person <id>] add <payload JSON, base64>        merges payload["days"] into the journal, by date,
-      and payload["latest"] ({metric: [value, ISO time]}) into the latest samples
-  journal.py [--person <id>] summary <today YYYY-MM-DD> [since]
-      prints a compact summary for the AI summary: for each metric, its latest measurement if it is from the last
-      24 hours (older: left out), compared with the 7/30/90-day averages of the days before, and a fingerprint of
-      the data (unchanged = no new data). `since` (previous summary) is accepted and ignored.
+      payload["latest"] ({metric: [value, ISO time]}) into the latest samples, and saves payload["settings"]
+      (goals and summary times set in the app)
+  journal.py [--person <id>] summary <today YYYY-MM-DD> [morning|evening|manual]
+      prints the input of the AI summary (see summary()): the last 14 days, the usual range of each metric,
+      recent measurements, what stands out, goals, and a fingerprint of the data (unchanged = no new data).
 
-The files live next to this script: /config/health_hook/journal.jsonl and latest.json (included in Home Assistant
-backups); with --person <id> (packages made by generate_ha_package.py --person): journal_<id>.jsonl, latest_<id>.json.
+The files live next to this script: /config/health_hook/journal.jsonl, latest.json and settings.json (included in
+Home Assistant backups); with --person <id> (packages made by generate_ha_package.py --person): journal_<id>.jsonl,
+latest_<id>.json, settings_<id>.json.
 """
 import base64
 import hashlib
@@ -24,21 +25,30 @@ from datetime import date, datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 JOURNAL = os.path.join(HERE, "journal.jsonl")
 LATEST = os.path.join(HERE, "latest.json")
+SETTINGS = os.path.join(HERE, "settings.json")
 
 # A measurement is part of the summary when it is at most this old
 MAX_AGE = timedelta(hours=24)
 
-# A baseline (average of the n days before) is given only with at least this many measured days
-MIN_DAYS = {7: 4, 30: 10, 90: 20}
+# An average over the n days before is given only with at least this many measured days
+MIN_DAYS = {7: 4, 30: 10}
+# Usual range: over this many days before today, with at least MIN_USUAL measured days
+USUAL_DAYS = 90
+MIN_USUAL = 20
+# Days shown day by day in the summary input (today included)
+DAYS_SHOWN = 14
+MODES = ("morning", "evening", "manual")
 
 
 def set_person(person):
-    """journal_<person>.jsonl and latest_<person>.json next to this script (one more person on the same HA)."""
-    global JOURNAL, LATEST
+    """journal_<person>.jsonl, latest_<person>.json and settings_<person>.json next to this script (one more
+    person on the same HA)."""
+    global JOURNAL, LATEST, SETTINGS
     if not re.fullmatch(r"[a-z][a-z0-9_]*", person):
         sys.exit("--person: lowercase letters, digits and _ only")
     JOURNAL = os.path.join(HERE, f"journal_{person}.jsonl")
     LATEST = os.path.join(HERE, f"latest_{person}.json")
+    SETTINGS = os.path.join(HERE, f"settings_{person}.json")
 
 # Daily totals (cumulative metrics): today's value is partial
 DAILY_TOTALS = {
@@ -101,6 +111,14 @@ def save_latest(latest):
     os.replace(tmp, LATEST)
 
 
+def load_settings():
+    try:
+        with open(SETTINGS, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
 def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -145,6 +163,14 @@ def add(b64):
             updated += 1
     if updated:
         save_latest(latest)
+
+    # Goals and summary times set in the app (replaced as a whole: a goal turned off disappears)
+    settings = payload.get("settings")
+    if isinstance(settings, dict):
+        tmp = SETTINGS + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(settings, f, ensure_ascii=False, sort_keys=True)
+        os.replace(tmp, SETTINGS)
     print(json.dumps({"merged_days": merged, "journal_days": len(journal), "latest_updated": updated}))
 
 
@@ -152,78 +178,143 @@ def rnd(v):
     return round(v) if abs(v) >= 100 else round(v, 1)
 
 
-def summary(today_txt, since_txt="-", now=None):
-    """For each metric, its latest measurement from the last 24 hours, compared with the days before. A metric
-    without a measurement in the last 24 hours is left out, so an old value (e.g. a single resting heart rate from
-    days ago) is never presented as the current state, and a second refresh does not lose last night's sleep.
+def percentile(values, q):
+    """q-th percentile (0-100) of a non-empty list, linear interpolation."""
+    v = sorted(values)
+    i = (len(v) - 1) * q / 100
+    lo = int(i)
+    hi = min(lo + 1, len(v) - 1)
+    return v[lo] + (v[hi] - v[lo]) * (i - lo)
 
-    - metrics with a sample time (`latest`, sent by the app for "latest value" metrics): the latest sample,
-      if at most 24 hours old;
-    - otherwise, from the daily journal: daily totals (steps, energy…) → yesterday's complete day, plus today's
-      total so far (`today_so_far`, partial: today's activity counts too); sleep → the night ending today; daily
-      averages (heart rate…) → today so far.
 
-    Baselines with too few measured days (MIN_DAYS) are left out: comparing with 3 days is noise."""
+def summary(today_txt, mode="manual", now=None):
+    """Input of the AI summary: the figures already worked out, so the model interprets instead of calculating.
+
+    - `days`: the last DAYS_SHOWN days, day by day (today is partial: `today_partial`);
+    - `usual`: for each metric, the person's usual range over the USUAL_DAYS days before today (median, 10th and
+      90th percentiles, 7- and 30-day averages), only with at least MIN_USUAL measured days;
+    - `latest`: "latest value" metrics measured in the last 24 hours (older: left out, never the current state);
+    - `notable`: what is outside the usual range (yesterday's complete day, last night, a recent measurement), and
+      runs of 3 days or more in a row outside it;
+    - `goals` (set in the app): goal, yesterday, today so far, days met out of the last 7.
+    `mode`: morning (yesterday and last night), evening (today so far), manual."""
     journal = load()
     latest = load_latest()
+    goals = (load_settings().get("goals") or {})
     today = date.fromisoformat(today_txt)
     now = now or datetime.now(timezone.utc)
+    yesterday = today - timedelta(days=1)
 
     def day_value(d, key):
         v = journal.get(d.isoformat(), {}).get(key)
         return v if is_number(v) else None
 
-    def baseline(key, ref, n):
-        # the n days before the measurement's day
-        out = [day_value(ref - timedelta(days=i), key) for i in range(1, n + 1)]
-        return [v for v in out if v is not None]
-
     order = list(UNITS)
-    keys = {k for d in journal.values() for k in d if k != "date"} | {k for k in latest if k in UNITS}
-    keys = sorted(keys, key=lambda k: order.index(k) if k in order else len(order))
-    metrics = {}
+    keys = {k for d in journal.values() for k in d if k != "date" and k in UNITS} | {k for k in latest if k in UNITS}
+    keys = sorted(keys, key=order.index)
+
+    # Day by day: only metrics with at least one value in the period
+    shown = [today - timedelta(days=i) for i in range(DAYS_SHOWN - 1, -1, -1)]
+    days = []
+    for d in shown:
+        line = {"date": d.isoformat()}
+        for key in keys:
+            v = day_value(d, key)
+            if v is not None:
+                line[key] = rnd(v)
+        if d == today:
+            line["today_partial"] = True
+        days.append(line)
+
+    # Usual range: the days before today (today's totals are partial)
+    usual = {}
     for key in keys:
-        so_far = None
-        sample = latest.get(key) or {}
-        at = parse_time(sample.get("at")) if key in UNITS else None
-        if at is not None and is_number(sample.get("value")):
-            age = now - at
-            if age > MAX_AGE or age < -timedelta(hours=1):
-                continue
-            value, ref = sample["value"], today
-            hours = max(age.total_seconds() / 3600, 0)
-            measured = f"{hours:.0f} h ago" if hours >= 1 else "less than 1 h ago"
-        elif key in DAILY_TOTALS:
-            ref = today - timedelta(days=1)
-            value, measured = day_value(ref, key), "yesterday (complete day)"
-            so_far = day_value(today, key)
-        elif key == "sleep":
-            ref = today
-            value, measured = day_value(ref, key), "last night"
-        else:
-            ref = today
-            value, measured = day_value(ref, key), "today so far (daily average)"
-        today_so_far = so_far
-        if value is None and today_so_far is None:
+        past = [day_value(today - timedelta(days=i), key) for i in range(1, USUAL_DAYS + 1)]
+        past = [v for v in past if v is not None]
+        if len(past) < MIN_USUAL:
             continue
-        m = {"unit": UNITS.get(key, ""), "value": None if value is None else rnd(value), "measured": measured}
-        if today_so_far is not None:
-            m["today_so_far"] = rnd(today_so_far)
-        for n in (7, 30, 90):
-            v = baseline(key, ref, n)
+        u = {"unit": UNITS[key], "median": rnd(percentile(past, 50)), "low": rnd(percentile(past, 10)),
+             "high": rnd(percentile(past, 90)), "days": len(past)}
+        for n in (7, 30):
+            v = [day_value(today - timedelta(days=i), key) for i in range(1, n + 1)]
+            v = [x for x in v if x is not None]
             if len(v) >= MIN_DAYS[n]:
-                m[f"baseline_avg{n}"] = rnd(sum(v) / len(v))
-                m[f"baseline_days{n}"] = len(v)
-        metrics[key] = m
+                u[f"avg{n}"] = rnd(sum(v) / len(v))
+        usual[key] = u
+
+    # Latest samples of the last 24 hours
+    recent = {}
+    for key in keys:
+        sample = latest.get(key) or {}
+        at = parse_time(sample.get("at"))
+        if at is None or not is_number(sample.get("value")):
+            continue
+        age = now - at
+        if age > MAX_AGE or age < -timedelta(hours=1):
+            continue
+        hours = max(age.total_seconds() / 3600, 0)
+        recent[key] = {"value": rnd(sample["value"]),
+                       "measured": f"{hours:.0f} h ago" if hours >= 1 else "less than 1 h ago"}
+
+    def position(key, v):
+        u = usual.get(key)
+        if u is None or v is None:
+            return None
+        if v < u["low"]:
+            return "below usual range"
+        if v > u["high"]:
+            return "above usual range"
+        return None
+
+    notable = []
+    for key in keys:
+        if key in DAILY_TOTALS:
+            what, v = "yesterday (complete day)", day_value(yesterday, key)
+        elif key == "sleep":
+            what, v = "last night", day_value(today, key)
+        elif key in recent:
+            what, v = f"measured {recent[key]['measured']}", recent[key]["value"]
+        else:
+            continue
+        p = position(key, v)
+        if p:
+            notable.append({"metric": key, "when": what, "value": rnd(v), "unit": UNITS[key], "is": p})
+        # Runs: complete days in a row (from yesterday back; last night included for sleep) outside the range
+        first = today if key == "sleep" else yesterday
+        for side in ("below usual range", "above usual range"):
+            run_days = 0
+            d = first
+            while position(key, day_value(d, key)) == side:
+                run_days += 1
+                d -= timedelta(days=1)
+            if run_days >= 3:
+                notable.append({"metric": key, "run": f"{run_days} days in a row {side}"})
+
+    goal_progress = {}
+    for key, goal in goals.items():
+        if key not in UNITS or not is_number(goal):
+            continue
+        g = {"goal": goal, "unit": UNITS[key]}
+        if key == "sleep":
+            g["last_night"] = day_value(today, key)
+            nights = [day_value(today - timedelta(days=i), key) for i in range(0, 7)]
+        else:
+            g["yesterday"] = day_value(yesterday, key)
+            g["today_so_far"] = day_value(today, key)
+            nights = [day_value(yesterday - timedelta(days=i), key) for i in range(0, 7)]
+        measured = [v for v in nights if v is not None]
+        g["met_last_7"] = f"{sum(v >= goal for v in measured)} of {len(measured)} measured days"
+        goal_progress[key] = {k: (rnd(v) if is_number(v) else v) for k, v in g.items() if v is not None}
 
     dates = sorted(journal)
-    data = "".join(json.dumps(journal[d], sort_keys=True) for d in dates) + json.dumps(latest, sort_keys=True)
+    data = ("".join(json.dumps(journal[d], sort_keys=True) for d in dates) + json.dumps(latest, sort_keys=True)
+            + json.dumps(goals, sort_keys=True))
     fingerprint = hashlib.sha1(data.encode()).hexdigest()[:16]
-    print(json.dumps({
-        "fingerprint": fingerprint,
-        "today": today.isoformat(),
-        "metrics": metrics,
-    }, ensure_ascii=False, separators=(",", ":")))
+    out = {"fingerprint": fingerprint, "today": today.isoformat(), "mode": mode, "days": days, "usual": usual,
+           "latest": recent, "notable": notable}
+    if goal_progress:
+        out["goals"] = goal_progress
+    print(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
@@ -235,6 +326,8 @@ if __name__ == "__main__":
     if action == "add" and len(args) == 2:
         add(args[1])
     elif action == "summary" and len(args) >= 2:
-        summary(args[1], args[2] if len(args) > 2 else "-")
+        # older packages pass the previous summary's date (or -) instead of a mode: ignored
+        mode = args[2] if len(args) > 2 and args[2] in MODES else "manual"
+        summary(args[1], mode)
     else:
-        sys.exit("usage: journal.py [--person <id>] add <base64> | summary <YYYY-MM-DD> [since]")
+        sys.exit("usage: journal.py [--person <id>] add <base64> | summary <YYYY-MM-DD> [morning|evening|manual]")

@@ -32,6 +32,7 @@ struct Day: Encodable {
 ///   (cumulative metric: nothing today; other: never measured or read error). Unselected metric = key absent.
 /// - `dates`: date of the latest sample for "latest value" metrics.
 /// - `days`: the last 7 days (daily totals / averages), used by the Home Assistant journal.
+/// - `settings`: goals and AI summary times set in the app.
 struct Payload: Encodable {
     var values: [String: Double?]
     var dates: [String: String]
@@ -42,6 +43,8 @@ struct Payload: Encodable {
     var expiresAt: String? = nil
     /// Last automatic syncs, newest first (see `Wake`).
     var wakes: [Wake] = []
+    /// Goals and AI summary times (see `SummarySettings`).
+    var settings: SettingsPayload? = nil
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Key.self)
@@ -54,6 +57,7 @@ struct Payload: Encodable {
         try c.encode(sentAt, forKey: Key("sent_at"))
         if let expiresAt { try c.encode(expiresAt, forKey: Key("expires_at")) }
         if !wakes.isEmpty { try c.encode(wakes, forKey: Key("wakes")) }
+        if let settings { try c.encode(settings, forKey: Key("settings")) }
     }
 }
 

@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        }
+      }
+    },
+    "%@ min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        }
+      }
+    },
     "%@ selected." : {
       "localizations" : {
         "fr" : {
@@ -11,12 +31,32 @@
         }
       }
     },
+    "%@ steps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas"
+          }
+        }
+      }
+    },
     "%@ today (min / avg / max)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ du jour (min / moy / max)"
+          }
+        }
+      }
+    },
+    "AI summary" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilan IA"
           }
         }
       }
@@ -271,12 +311,32 @@
         }
       }
     },
+    "Evening summary" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilan du soir"
+          }
+        }
+      }
+    },
     "Exercise minutes" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutes d'exercice"
+          }
+        }
+      }
+    },
+    "Exercise per day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercice par jour"
           }
         }
       }
@@ -327,6 +387,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étages montés"
+          }
+        }
+      }
+    },
+    "Goals" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs"
+          }
+        }
+      }
+    },
+    "Goals and summary" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs et bilan"
           }
         }
       }
@@ -434,8 +514,15 @@
         }
       }
     },
-    "https://…/api/webhook/…" : {
-      "shouldTranslate" : false
+    "Home Assistant writes a summary at these times (AI summary package, summary_on: schedule). Pull down on the main screen for one now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant écrit un bilan à ces heures (paquet du bilan IA, summary_on: schedule). Tire vers le bas sur l'écran principal pour en avoir un tout de suite."
+          }
+        }
+      }
     },
     "Import stopped after %@ days: %@" : {
       "localizations" : {
@@ -513,6 +600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mobilité"
+          }
+        }
+      }
+    },
+    "Morning summary" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilan du matin"
           }
         }
       }
@@ -707,6 +804,16 @@
         }
       }
     },
+    "Sleep per night" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil par nuit"
+          }
+        }
+      }
+    },
     "Sodium" : {
       "localizations" : {
         "fr" : {
@@ -757,6 +864,16 @@
         }
       }
     },
+    "Steps per day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas par jour"
+          }
+        }
+      }
+    },
     "Sugar" : {
       "localizations" : {
         "fr" : {
@@ -787,12 +904,32 @@
         }
       }
     },
+    "The AI summary compares your days with these goals and with your usual values. Off: usual values only." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bilan IA compare tes journées à ces objectifs et à tes valeurs habituelles. Désactivé : valeurs habituelles seulement."
+          }
+        }
+      }
+    },
     "The webhook URL must start with https:// (iOS blocks unencrypted connections)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’URL du webhook doit commencer par https:// (iOS bloque les connexions non chiffrées)"
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure"
           }
         }
       }
@@ -836,6 +973,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser ce Home Assistant ?"
+          }
+        }
+      }
+    },
+    "Used by the optional AI summary in Home Assistant." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisés par le bilan IA facultatif de Home Assistant."
           }
         }
       }
@@ -989,6 +1136,9 @@
           }
         }
       }
+    },
+    "https://…/api/webhook/…" : {
+      "shouldTranslate" : false
     },
     "iPhone locked" : {
       "localizations" : {

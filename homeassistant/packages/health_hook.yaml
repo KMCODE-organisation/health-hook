@@ -45,8 +45,9 @@ automation:
           - action: shell_command.health_hook_journal
             data:
               # days + latest sample of each "latest value" metric with its time (`dates`): {metric: [value, time]}
+              # + goals and summary times set in the app (`settings`)
               b64: >-
-                {% set ns = namespace(x={}) %}{% for k, t in (payload.get('dates') or {}).items() if payload.get(k) is number %}{% set ns.x = dict(ns.x, **{k: [payload.get(k), t]}) %}{% endfor %}{{ {'days': payload.days, 'latest': ns.x} | to_json | base64_encode }}
+                {% set ns = namespace(x={}) %}{% for k, t in (payload.get('dates') or {}).items() if payload.get(k) is number %}{% set ns.x = dict(ns.x, **{k: [payload.get(k), t]}) %}{% endfor %}{% set out = {'days': payload.days, 'latest': ns.x} %}{% if payload.get('settings') is mapping %}{% set out = dict(out, settings=payload.settings) %}{% endif %}{{ out | to_json | base64_encode }}
             continue_on_error: true
       - if: "{{ source != 'history' }}"
         then:
@@ -110,7 +111,7 @@ script:
 
 shell_command:
   health_hook_journal: "python3 /config/health_hook/journal.py add {{ b64 }}"
-  health_hook_journal_summary: "python3 /config/health_hook/journal.py summary {{ today }} {{ since }}"
+  health_hook_journal_summary: "python3 /config/health_hook/journal.py summary {{ today }} {{ mode }}"
 
 template:
   - triggers:
@@ -629,6 +630,17 @@ template:
         attributes:
           # Last payload without `days` (debugging)
           payload: "{{ trigger.event.data.data }}"
+      - name: Health Hook settings
+        unique_id: health_hook_settings
+        icon: mdi:cog
+        # Goals and AI summary times set in the app (state: when they were last received)
+        state: >-
+          {% set p = trigger.event.data.data if trigger.event.data.data is mapping else {} %}{% if p.get('settings') is mapping %}{{ now().isoformat() }}{% else %}{{ this.state }}{% endif %}
+        attributes:
+          goals: >-
+            {% set p = trigger.event.data.data if trigger.event.data.data is mapping else {} %}{{ p.settings.get('goals') or {} if p.get('settings') is mapping else this.attributes.get('goals', {}) }}
+          summary: >-
+            {% set p = trigger.event.data.data if trigger.event.data.data is mapping else {} %}{{ p.settings.get('summary') or {} if p.get('settings') is mapping else this.attributes.get('summary', {}) }}
       - name: Health Hook app expiration
         unique_id: health_hook_app_expiration
         device_class: timestamp

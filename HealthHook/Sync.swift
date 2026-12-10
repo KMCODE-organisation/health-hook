@@ -93,6 +93,8 @@ final class Sync: ObservableObject {
     @Published private(set) var selected: Set<String>
     /// Automatic syncs, newest first (kept between launches).
     @Published private(set) var wakes: [Wake] = []
+    /// Goals and AI summary times (sent with every payload).
+    @Published private(set) var settings = SummarySettings.load()
 
     private let health = HealthReader()
     private var lastAttempt: Date?
@@ -125,6 +127,12 @@ final class Sync: ObservableObject {
         selected = ids
         UserDefaults.standard.set(Array(ids), forKey: "selectedMetrics")
         Task { await HealthObserver.start(for: ids) }
+    }
+
+    func saveSettings(_ new: SummarySettings) {
+        settings = new
+        new.save()
+        Task { await send(.settings, force: true) }
     }
 
     func saveURL(_ text: String) {
@@ -193,6 +201,7 @@ final class Sync: ObservableObject {
         do {
             var payload = try await health.read(source: source.rawValue, selected: selected)
             payload.wakes = Array(wakes.prefix(Self.wakesSent))
+            payload.settings = settings.payload
             try await post(payload, to: url)
             log(source, .sent)
             last = payload.values

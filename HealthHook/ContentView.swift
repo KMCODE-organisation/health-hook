@@ -64,6 +64,12 @@ struct ContentView: View {
                 }
 
                 Section {
+                    NavigationLink("Goals and summary") { SettingsView() }
+                } footer: {
+                    Text("Used by the optional AI summary in Home Assistant.")
+                }
+
+                Section {
                     Button(sync.importing ? "Importing…" : "Send 1 year of history") {
                         Task { await sync.importHistory() }
                     }
