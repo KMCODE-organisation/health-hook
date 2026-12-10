@@ -30,13 +30,12 @@ Apple Health works as a source: iPhone, Apple Watch, smart rings, scales, blood 
   **One-tap import of a full year** of history.
 - **Home Assistant package**: one sensor per metric (long-term statistics included), a daily **journal**
   (`journal.jsonl`, one line per day, kept forever, ~1 KB/day), an **app expiration** sensor and reminder.
-- **Optional AI summary** with any Home Assistant AI Task provider (OpenAI, Anthropic, Google, Ollama…): one sentence
-  on your trend and one suggestion, only when there is new data, after a pull to refresh or (option `summary_on:
-  every_sync`) after every automatic sync. Each metric's latest measurement from the last 24 hours is used (older
-  ones are left out), so refreshing twice does not drop last night's sleep. Daily totals give yesterday's complete
-  day and today's total so far, and comparisons need enough measured days, so a calm day or a single unusual reading
-  does not read as a worrying trend. The input sent to the model has a fixed size,
-  whatever the length of your history.
+- **Optional AI summary** with any Home Assistant AI Task provider (OpenAI, Anthropic, Google, Ollama…): a short,
+  balanced reading of your days, in the morning and the evening at the times set in the app (**Goals and summary**,
+  with your step, exercise and sleep goals), and after a pull to refresh. The journal script prepares the figures
+  (the last 14 days, your usual range for each metric over 90 days, recent measurements, what stands out, goals) so
+  the model interprets instead of calculating, and weighs each point against the figures before writing. A single unusual reading or a calm day does not
+  read as a worrying trend. The input has a fixed size, whatever the length of your history.
 - The webhook URL is stored in the iOS Keychain. Health data only goes to your Home Assistant.
 
 ## How it works
@@ -161,7 +160,9 @@ With a paid Apple Developer account, profiles last one year.
   "source": "health",
   "sent_at": "2026-11-23T22:12:42Z",
   "expires_at": "2026-11-30T16:42:11Z",
-  "wakes": [ { "at": "2026-11-23T21:05:10Z", "source": "health", "result": "locked", "background": true, "count": 1 } ]
+  "wakes": [ { "at": "2026-11-23T21:05:10Z", "source": "health", "result": "locked", "background": true, "count": 1 } ],
+  "settings": { "goals": { "steps": 8000, "exercise_time": 30, "sleep": 7.5 },
+                "summary": { "morning": "08:30", "evening": "21:00" } }
 }
 ```
 
@@ -177,6 +178,8 @@ With a paid Apple Developer account, profiles last one year.
   unreadable), `throttled` (less than 5 minutes after the previous sync), `failed`. `background`: false when the app
   was open. Shows whether and when iOS wakes the app (also listed in the app, under *Automatic syncs*). Kept in the
   `payload` attribute of `sensor.health_hook_last_sync`.
+- `settings`: goals and AI summary times set in the app (a goal or time that is off is absent). In
+  `sensor.health_hook_settings` (attributes `goals`, `summary`) and in the journal folder (`settings.json`).
 
 Keys and units: [`HealthHook/Catalog.swift`](HealthHook/Catalog.swift). The Home Assistant package is generated from
 [`tools/generate_ha_package.py`](tools/generate_ha_package.py): add a metric in both places (`tools/check.py`, run
@@ -233,8 +236,15 @@ l'app doit alors être réinstallée tous les 7 jours), un Home Assistant joigna
 **Envois** : dès qu'Apple Santé reçoit de nouvelles données, même app fermée (iOS réveille l'app au plus une fois par
 heure et par type de donnée ; envois espacés d'au moins 5 minutes ; pas quand l'iPhone est verrouillé : l'app redemande alors un envoi à iOS un peu plus tard ; la liste « Envois
 automatiques » de l'app et la clé `wakes` du JSON montrent ce qui s'est passé), en tirant vers
-le bas (déclenche le bilan IA ; avec `summary_on: every_sync` dans `health_hook_summary.yaml`, chaque envoi
-automatique le déclenche aussi : un appel à l'IA et une notification à chaque fois ; le bilan prend la dernière mesure de chaque donnée si elle a moins de 24 h, les plus anciennes sont ignorées ; pour les totaux du jour, la veille complète et le total du jour en cours, et pas de comparaison sur trop peu de jours : une journée calme ou une mesure isolée ne passe pas pour une tendance inquiétante) et via le lien `healthhook://send`. Chaque envoi contient aussi les 7 derniers jours.
+le bas (déclenche aussi un bilan IA) et via le lien `healthhook://send`. Chaque envoi contient aussi les 7 derniers jours.
+
+**Bilan IA** (facultatif, `health_hook_summary.yaml`) : le matin et le soir aux heures réglées dans l'app
+(**Objectifs et bilan**, avec tes objectifs de pas, d'exercice et de sommeil) et quand tu tires vers le bas. Le
+script du journal prépare les chiffres (les 14 derniers jours, ta plage habituelle sur 90 jours pour chaque donnée,
+les mesures récentes, ce qui sort de l'ordinaire, les objectifs) ; le modèle pèse chaque point contre les chiffres avant
+d'écrire. Une journée calme ou une mesure isolée ne
+passe pas pour une tendance inquiétante. Un modèle qui raisonne (par ex. Claude Sonnet, réflexion adaptative) lit
+mieux les données qu'un petit modèle.
 
 **Plusieurs personnes** : `python3 tools/generate_ha_package.py --person alex --name Alex` crée dans `build/alex/`
 les mêmes packages avec leur propre secret (`health_hook_alex_webhook_id`), leurs capteurs

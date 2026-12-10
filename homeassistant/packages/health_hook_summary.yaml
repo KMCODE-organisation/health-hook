@@ -1,27 +1,44 @@
 # Health Hook — optional AI summary (requires health_hook.yaml, the journal script and an AI Task entity)
 #
-# After a pull-to-refresh in the app (or after every sync, see `summary_on` below), sends a compact, fixed-size summary
-# (each metric's latest measurement from the last 24 hours with its 7/30/90-day averages) to an AI Task entity (OpenAI, Anthropic,
-# Google, Ollama…: Settings → Devices & services). No new summary when the journal has not changed.
+# At the morning and evening times set in the app (Goals and summary), and after a pull-to-refresh in the app, sends
+# the input prepared by the journal script (the last 14 days, the usual range of each metric, recent measurements,
+# what stands out, goals) to an AI Task entity (OpenAI, Anthropic, Google, Ollama…: Settings → Devices & services).
+# The model weighs each point against the figures before writing (a model that reasons does this best).
 # Result: sensor.health_hook_summary (attribute `text`) + a notification.
+# A model that can reason (e.g. Claude Sonnet with adaptive thinking) gives a better reading than a small one.
+# Do not ask the model to write out its checks in a separate field (structured "analysis" output): Claude Sonnet 5.5
+# refused that request (API refusal, 2026-12-10); its own reasoning already does the weighing.
 #
 # ⚠ Privacy: with a cloud AI provider, these health figures leave your home. Use a local model (Ollama) to avoid it.
 #
 # To adapt: `language`, the notify action (notify.notify), ai_task `entity_id` if you have no default
 # AI Task entity (Settings → System → General → AI suggestions), and `summary_on`:
-#   manual      (default) only after a pull-to-refresh in the app;
+#   schedule    (default) at the times set in the app, and after a pull-to-refresh;
+#   manual      only after a pull-to-refresh in the app;
 #   every_sync  also after every automatic sync with new data (up to one per Health data type per hour, as iOS
-#               wakes the app): one AI call and one notification each time. A sync arriving while a summary is
-#               being written is skipped; its data is in the next summary.
+#               wakes the app): one AI call and one notification each time.
 
 automation:
   - id: health_hook_summary_on_manual_sync
-    alias: Health Hook — summary after a sync
+    alias: Health Hook — summary at the set times and after a sync
     mode: single
     max_exceeded: silent
     variables:
-      summary_on: manual  # manual | every_sync
+      summary_on: schedule  # schedule | manual | every_sync
+    trigger_variables:
+      # Until the app has sent its settings (Goals and summary screen)
+      default_times: {morning: "08:30", evening: "21:00"}
     triggers:
+      - trigger: template
+        value_template: >-
+          {% set s = state_attr('sensor.health_hook_settings', 'summary') %}
+          {{ (s if s is mapping else default_times).get('morning') == now().strftime('%H:%M') }}
+        id: morning
+      - trigger: template
+        value_template: >-
+          {% set s = state_attr('sensor.health_hook_settings', 'summary') %}
+          {{ (s if s is mapping else default_times).get('evening') == now().strftime('%H:%M') }}
+        id: evening
       - trigger: event
         event_type: health_hook_manual_sync
         id: manual
@@ -32,11 +49,29 @@ automation:
       # A pull-to-refresh fires both events: only the manual one starts the summary.
       - condition: template
         value_template: >-
-          {{ trigger.id == 'manual' or (summary_on == 'every_sync' and trigger.event.data.source != 'manual') }}
+          {{ trigger.id == 'manual'
+             or (trigger.id in ['morning', 'evening'] and summary_on == 'schedule')
+             or (trigger.id == 'sync' and summary_on == 'every_sync' and trigger.event.data.source != 'manual') }}
     actions:
+      # Morning: last night's sleep usually arrives with the first sync of the day. None since 4 am: wait for one
+      # (2 hours at most), then write the summary anyway.
+      - if:
+          - condition: template
+            value_template: >-
+              {{ trigger.id == 'morning'
+                 and (as_datetime(states('sensor.health_hook_last_sync')) or today_at('00:00')) < today_at('04:00') }}
+        then:
+          - wait_for_trigger:
+              - trigger: event
+                event_type: health_hook_synced
+            timeout: "02:00:00"
+            continue_on_timeout: true
       - action: script.turn_on
         target:
           entity_id: script.health_hook_summary
+        data:
+          variables:
+            mode: "{{ trigger.id if trigger.id in ['morning', 'evening'] else 'manual' }}"
 
 script:
   health_hook_summary:
@@ -44,13 +79,18 @@ script:
     icon: mdi:clipboard-pulse
     mode: single
     max_exceeded: silent
+    fields:
+      mode:
+        description: morning (yesterday and last night), evening (today so far) or manual
+        example: manual
     sequence:
       - variables:
           language: English
+          mode: "{{ mode | default('manual') }}"
       - action: shell_command.health_hook_journal_summary
         data:
           today: "{{ now().date().isoformat() }}"
-          since: "{{ state_attr('sensor.health_hook_summary', 'until') or '-' }}"
+          mode: "{{ mode }}"
         response_variable: journal
         continue_on_error: true
       - if: "{{ journal is not defined or journal.returncode | default(1) != 0 or not journal.stdout | default('') }}"
@@ -58,41 +98,52 @@ script:
           - stop: Health journal unreadable (is /config/health_hook/journal.py installed?)
       - variables:
           fingerprint: "{{ (journal.stdout | from_json).fingerprint | default('') }}"
-      - if: "{{ fingerprint != '' and fingerprint == state_attr('sensor.health_hook_summary', 'fingerprint') }}"
+      # Unchanged data: no new summary, except at the set times (one each morning and evening)
+      - if: >-
+          {{ mode == 'manual' and fingerprint != ''
+             and fingerprint == state_attr('sensor.health_hook_summary', 'fingerprint') }}
         then:
           - stop: No new data since the previous summary
-      - if: "{{ not (journal.stdout | from_json).metrics | default({}) }}"
+      - if: "{{ not (journal.stdout | from_json).days | default([]) | selectattr('date', 'defined') | list }}"
         then:
-          - stop: No measurement in the last 24 hours
+          - stop: Empty journal
       - action: ai_task.generate_data
         data:
           task_name: Health summary
           # entity_id: ai_task.your_ai_task_entity
           instructions: |-
-            You write a short personal health summary from Apple Health data (some days may be missing, e.g. when a
-            wearable was not worn: gaps are normal).
+            You are a thoughtful health coach writing a short daily summary from Apple Health data (some days or
+            metrics may be missing, e.g. when a wearable was not worn: gaps are normal, never a finding).
 
-            Format: plain text in {{ language }}, very short, no title, no list, no numbers: one sentence about the
-            overall state and the current trend, then one sentence with a single simple, concrete suggestion.
+            Now: {{ now().strftime('%A %d %B %Y, %H:%M') }}. Moment: {{ mode }}{% if mode == 'morning' %} (look back
+            at yesterday's complete day and last night){% elif mode == 'evening' %} (today so far, and last night){% else %}
+            (on request: what matters at this time of day){% endif %}.
 
-            Tone: factual and balanced. Start from what is going well when the data shows it (activity, sleep,
-            blood oxygen in the usual range…). No medical diagnosis, no alarmist words.
+            Data (JSON below):
+            - `days`: the last 14 days, day by day; today is partial (`today_partial`), its totals are not final.
+              Sleep on a date = the night ending that morning.
+            - `usual`: the person's usual range for each metric over the previous 90 days: `median`, `low`/`high`
+              (10th/90th percentiles: 1 day in 10 is below `low` and 1 in 10 above `high`, so a single day outside
+              is common), `avg7`/`avg30`. Absent: not enough days to know what is usual.
+            - `latest`: single measurements of the last 24 hours (one reading, not a daily value).
+            - `notable`: what is outside the usual range, and runs of 3+ days in a row outside it.
+            - `goals` (optional, set by the person): goal, yesterday, today so far, days met out of the last 7.
 
-            Data: for each metric, its latest measurement from the last 24 hours (`value`, `measured`: when);
-            a metric that is absent has no measurement in the last 24 hours and must not be mentioned. Daily totals
-            (steps, energy, exercise…): `value` is yesterday's complete day and `today_so_far` today's total at
-            {{ now().strftime('%H:%M') }} (partial). Sleep is last night. `baseline_avg7`/`baseline_avg30`/
-            `baseline_avg90` are the averages of the days before, over `baseline_days7`/`baseline_days30`/
-            `baseline_days90` measured days (absent: too few days to compare).
+            Before writing, weigh each candidate point (trends over the 14 days, goals, notable items) against the
+            figures: one day or one reading vs a trend over several days, number of measured days, partial day,
+            links such as a workout raising heart rate or a short night lowering HRV. Keep only what holds.
 
-            Before writing, check each statement against the figures:
-            - activity is low only when yesterday AND today so far are both clearly below `baseline_avg30`; a calm
-              day followed by an active one is not low activity;
-            - a single measurement is not a trend: an unusual value (e.g. a resting heart rate taken on a workout
-              day) is at most mentioned neutrally;
-            - a concern needs a 7-day average clearly away from the 30- or 90-day one; only then may the suggestion
-              be to talk to a doctor;
-            - when nothing stands out, say so.
+            Write the summary in {{ language }}, from the points that hold:
+            - 2 to 4 short sentences, about 60 words at most, plain text, no title, no list, no markdown;
+              address the person informally (e.g. "tu" in French), units and numbers written the
+              {{ language }} way;
+            - start with what is going well when the data shows it, with one or two key figures said naturally
+              ("7 h 10 of sleep", "about 9,000 steps");
+            - at most one point of attention, only if it is a trend over several days or a clear goal gap, said
+              factually and calmly; a single unusual reading is not one;
+            - end with one simple, concrete suggestion for {% if mode == 'evening' %}tonight or tomorrow{% else %}today{% endif %};
+            - no medical diagnosis; suggest talking to a doctor only when a vital sign (resting heart rate,
+              blood oxygen, blood pressure…) has been clearly outside its usual range for several days.
 
             Data (JSON):
             {{ journal.stdout }}
@@ -100,6 +151,7 @@ script:
       - event: health_hook_summary
         event_data:
           text: "{{ answer.data }}"
+          mode: "{{ mode }}"
           until: "{{ now().date().isoformat() }}"
           fingerprint: "{{ fingerprint }}"
       - action: notify.notify
@@ -119,5 +171,6 @@ template:
         state: "{{ now().isoformat() }}"
         attributes:
           text: "{{ trigger.event.data.text }}"
+          mode: "{{ trigger.event.data.mode }}"
           until: "{{ trigger.event.data.until }}"
           fingerprint: "{{ trigger.event.data.fingerprint }}"

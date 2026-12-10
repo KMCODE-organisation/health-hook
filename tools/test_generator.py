@@ -33,7 +33,8 @@ class PersonTest(unittest.TestCase):
         self.assertIn("/config/health_hook/journal_alex.jsonl", self.main)
         # the summary reads Alex's journal, sensor and events
         self.assertIn("shell_command.health_hook_alex_journal_summary", self.summary)
-        self.assertIn("state_attr('sensor.health_hook_alex_summary', 'until')", self.summary)
+        self.assertIn("state_attr('sensor.health_hook_alex_summary', 'fingerprint')", self.summary)
+        self.assertIn("state_attr('sensor.health_hook_alex_settings', 'summary')", self.summary)
         self.assertIn("event_type: health_hook_alex_manual_sync", self.summary)
         self.assertIn("- name: Health Hook Alex summary", self.summary)
         # entity ids follow the names: sensor.health_hook_alex_app_expiration ← "Health Hook Alex app expiration"
